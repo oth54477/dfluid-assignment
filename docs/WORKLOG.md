@@ -189,3 +189,4 @@
   4. 복제 글자 `user-select: none`(페이지 내 찾기 두 번 맞음은 남음 — 미측정).
   - 리뷰 확인 무결: 320·360 폭 scrollLeft 0↔42 에서 배경·글자 칸 차 0.001px, 첫 로드 8프레임 일치·전환 0, 명세 색, forced-colors, 동작 줄이기.
   - 게이트: format·lint·typecheck·단위 84·build·e2e 52 초록, 탭 e2e `--repeat-each=10 --workers=8` 100/100.
+- favicon(12-17, 사용자 선택: 검정 알약): `public/favicon.svg` — 검정 원(옅은 흰 테두리, 어두운 탭 대비)에 흰 렌즈 고리, 글꼴 없이 도형만. 이전엔 link 없음 → 배포본 `/favicon.ico` 404. e2e(link·200·image/svg+xml·같은 출처 실패 요청 0) test-first 실패 확인, NC(없는 파일) 실패. 16·32·64px 흰·어두운 바탕 눈 확인. 게이트 단위 84·e2e 53 초록.

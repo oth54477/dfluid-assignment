@@ -73,3 +73,20 @@ test.describe('상세 다이얼로그', () => {
     await expect(more).toBeFocused()
   })
 })
+
+test('탭 아이콘 — SVG favicon 이 있고, 첫 로드에 같은 출처 요청이 실패하지 않는다', async ({
+  page,
+}) => {
+  const failed: string[] = []
+  page.on('response', (r) => {
+    if (r.url().startsWith(new URL(page.url() || 'http://x').origin) && r.status() >= 400)
+      failed.push(`${r.status()} ${r.url()}`)
+  })
+  await open(page, '/')
+  const href = await page.locator('link[rel="icon"]').getAttribute('href')
+  expect(href, 'link rel=icon').toBeTruthy()
+  const res = await page.request.get(href!)
+  expect(res.status(), 'favicon 응답').toBe(200)
+  expect(res.headers()['content-type'], 'SVG').toContain('image/svg+xml')
+  expect(failed, '실패한 같은 출처 요청').toEqual([])
+})
