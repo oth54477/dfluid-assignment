@@ -79,6 +79,7 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --press-scale: 0.97;
   --press-duration: 160ms;
+  --color-duration: 150ms; /* 색 바뀜(hover·선택·테두리) — 곡선은 ease */
 
   /* 크게 줄어드는 글자 — 반응형에서만 다시 정의 */
   --section-title-size: 48px;

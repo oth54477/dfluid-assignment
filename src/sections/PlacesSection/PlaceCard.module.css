@@ -65,6 +65,7 @@
   color: var(--color-link);
   font-weight: 700;
   cursor: pointer;
+  transition: color var(--color-duration) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {

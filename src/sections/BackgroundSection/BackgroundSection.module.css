@@ -29,7 +29,7 @@
   object-fit: cover;
   object-position: center;
   opacity: 0;
-  transition: opacity 400ms ease-out;
+  transition: opacity 400ms var(--ease-out-strong); /* 첫 방문 한 번뿐이라 UI 전환(≤300ms)보다 길게 */
 }
 
 .image[data-loaded='true'] {
@@ -81,6 +81,7 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
+  transition: color var(--color-duration) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {

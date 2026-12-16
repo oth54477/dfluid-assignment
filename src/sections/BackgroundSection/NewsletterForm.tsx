@@ -67,7 +67,7 @@ export function NewsletterForm() {
         </p>
       )}
       <p className={styles.success} role="status">
-        {subscribed ? "Thanks! You're subscribed." : ''}
+        {subscribed && <span className={styles.successText}>Thanks! You&apos;re subscribed.</span>}
       </p>
     </form>
   )

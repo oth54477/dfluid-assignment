@@ -65,6 +65,7 @@
   margin-top: var(--profile-text-gap);
   color: var(--color-link);
   text-decoration: none;
+  transition: color var(--color-duration) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {

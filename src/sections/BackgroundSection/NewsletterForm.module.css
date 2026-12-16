@@ -40,7 +40,7 @@
   -webkit-backdrop-filter: blur(var(--input-blur));
   backdrop-filter: blur(var(--input-blur));
   color: var(--color-input-fg);
-  transition: border-color 150ms ease-out;
+  transition: border-color var(--color-duration) ease;
 }
 
 .input::placeholder {
@@ -76,7 +76,7 @@
   width: var(--send-icon);
   height: var(--send-icon);
   opacity: var(--send-opacity);
-  transition: opacity 150ms ease-out;
+  transition: opacity var(--color-duration) ease;
 }
 
 .error,
@@ -94,4 +94,33 @@
 /* 비어 있어도 숨기지 않는다 — display:none 인 live region 은 내용이 생겨도 읽히지 않는 스크린리더가 있다 */
 .success {
   color: var(--color-input-fg);
+}
+
+/* 문구 등장 [자유] — 상태가 바뀌었다는 표시. 아래에서 살짝 올라오며 나타난다 */
+.error,
+.successText {
+  transition:
+    opacity 180ms var(--ease-out-strong),
+    transform 180ms var(--ease-out-strong);
+}
+
+.successText {
+  display: inline-block;
+}
+
+@starting-style {
+  .error,
+  .successText {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .error,
+    .successText {
+      transform: none;
+    }
+  }
 }

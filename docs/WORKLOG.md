@@ -105,3 +105,18 @@
   - Lighthouse 13.8(로컬 preview, 실네트워크): 모바일 성능 100·접근성 96·모범 96·SEO 92, 데스크톱 81·96·96·92. 접근성 감점 = 위 링크 대비. 모범 감점 = 콘솔 403 — Unsplash 데모 키 시간당 50회 소진(`x-ratelimit-remaining: 0`)으로 설계대로 Picsum 폴백(Authorization 헤더 때문에 preflight 1회 더). SEO = preview 가 `/robots.txt` 에 index.html 을 줌 → `public/robots.txt` 추가. 데스크톱 LCP 3.1s = 첫 방문 배경 사진(API → 폴백 → 302 사슬) — 예비 작업으로.
   - 시안 대조(1680 전체 화면): 차이는 이미 기록된 것뿐 — 섹션 1 제목→카드 134(명세) vs 시안 70, 슬라이더 표시 해석, Read more, 오타 수정. 1024·375 레이아웃 정상.
   - 게이트: format·lint·typecheck·단위 79·build·e2e 22(3회 반복 66/66) 초록.
+- 모션 개선(8단계 뒤, 사용자 요청 `/emil-design-eng`·`/animate` — 후보 1~5 승인, 탭 슬라이딩·필터 전환·stagger 는 거절 사유와 함께 제외):
+  - **기록과 실제의 어긋남 발견 → 수정**: 7단계 "동작 줄이기: 투명도만" 은 실제론 전역 규칙 `transition-duration: 0.01ms !important` 때문에 투명도 전환도 사라졌음. 동작 줄이기는 움직임을 줄이자는 설정이지 전환을 없애자는 설정이 아님 → 전역 규칙에서 transition 시간 강제를 빼고, 이동·크기는 모듈이 transform 을 없애 막음(`--press-scale: 1`, `@starting-style` reduce 분기). Filters 의 `.tabLabel { transition: none }` 도 삭제(색 전환은 남김).
+  - 색 바뀜(탭 배경·글자, 입력 테두리, 전송 아이콘 투명도) `150ms ease-out` → `var(--color-duration) ease`(새 토큰 150ms). 링크 hover 색(LEARN MORE·Read more·작가 표기 2곳)·닫기 hover 배경에 같은 전환 — 전엔 즉시 바뀜.
+  - 배경 사진 fade 400ms 내장 ease-out → `--ease-out-strong`. 첫 방문에 한 번뿐이라 길이는 그대로.
+  - 오류 문구·구독 완료 문구 등장: `@starting-style` opacity 0 + translateY(4px) → 180ms `--ease-out-strong`, 줄이기면 투명도만. 완료 문구는 항상 있는 `role=status` p 안에 조건부 span(`inline-block`)으로 넣어 등장 시점을 만듦 — live region 자체는 그대로.
+  - 1680 명세 값 무변화(색·크기·간격 토큰 변경 없음, spec e2e 22 그대로 초록).
+  - `e2e/motion.spec.ts` 9개: CDP `Animation.setPlaybackRate(0.1)` 로 늦추고 `getAnimations()` 의 CSSTransition 속성을 읽음(전환 중 computed 값은 시점마다 흔들려 안 씀). 기본·줄이기 × 다이얼로그·오류 문구(+다음 섹션 위치 그대로)·완료 문구·탭 색(곡선 ease 까지), 링크 hover.
+  - 네거티브 컨트롤: `src` 를 변경 전으로 되돌리면 7개 실패(통과 2개 = 원래 있던 기본 다이얼로그·기본 탭 색). Filters 만 되돌리면 탭 곡선 단언으로 기본도 실패.
+  - 별도 패스 리뷰(code-reviewer) 중요 1·사소 4, 차단 없음:
+    1. 반영: 줄이기에서 누름 크기 변화를 막는 건 이제 `--press-scale: 1` 하나인데 시험이 안 봄(`check({force})`·`mouse.down` 은 headless 에서 `:active` 를 못 만듦) → 토큰 계산값을 기본·줄이기로 단언. 빌드가 `0.97` 을 `.97` 로 줄여 숫자로 비교. NC: reduce 블록 삭제 → 실패.
+    2. 반영: 링크 hover 시험이 이름(150ms)과 달리 속성만 봄 → 길이 150·곡선 ease 까지. NC: `--color-duration` 300ms → 실패.
+    3. 안 고침(기록): 전역 가드가 빠져 앞으로 토큰을 안 거치는 transform 전환을 넣으면 줄이기에서 살아남 — 지금은 해당 없음(리뷰가 src·Radix 훑음). 사고가 생기면 기계적 가드로.
+    4. 한계: 줄이기에서도 `none`↔`scale(1)` 전환 객체는 생김(눈에 안 보임), `::backdrop` 전환·크레딧 링크·사진 fade 곡선은 시험 밖, chromium 만.
+  - 게이트: format·lint·typecheck·단위 79·build·e2e 33(22 + 모션 11) 초록.
+  - 확인 못 함: 실제 느낌(느리게 재생해 눈으로), Safari·Firefox `@starting-style`(미지원이면 모션 없이 바로 보임 — 기능 손실 없음), 실기기 터치.

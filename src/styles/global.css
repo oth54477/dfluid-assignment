@@ -58,13 +58,16 @@ input {
   border: 0;
 }
 
+/*
+ * 동작 줄이기 — 움직임(이동·크기·스크롤)만 끈다. 투명도·색 전환은 남긴다(줄이기 ≠ 없애기).
+ * 이동·크기 전환은 각 모듈이 이 설정에서 transform 을 없애 지킨다(--press-scale: 1, 다이얼로그·문구 @starting-style).
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

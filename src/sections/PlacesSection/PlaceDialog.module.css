@@ -38,7 +38,7 @@
   }
 }
 
-/* 동작 줄이기 — 크기 변화는 빼고 투명도만(전역 규칙이 시간도 거의 0 으로 줄인다) */
+/* 동작 줄이기 — 크기 변화는 빼고 투명도만 */
 @media (prefers-reduced-motion: reduce) {
   @starting-style {
     .dialog[open] {
@@ -87,7 +87,9 @@
   background: none;
   color: var(--color-text);
   cursor: pointer;
-  transition: transform var(--press-duration) var(--ease-out-strong);
+  transition:
+    background-color var(--color-duration) ease,
+    transform var(--press-duration) var(--ease-out-strong);
 }
 
 .close:active {
@@ -124,6 +126,7 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
+  transition: color var(--color-duration) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
