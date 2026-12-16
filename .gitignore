@@ -32,3 +32,6 @@ test-results
 docs/spec/zeplin-snapshot.json
 .vercel
 .env*
+
+# 제출 폼 초안(본인 목소리, 로컬 전용)
+docs/SUBMISSION-draft.md
