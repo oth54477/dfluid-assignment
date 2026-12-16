@@ -36,3 +36,26 @@
   - 1680px 실측(headless, `vite preview`): 섹션 y860 h740, 제목 152, 본문 211(+23), 구분선 333(+32) 1px rgba(255,255,255,.5), 보조 문구 366(+32), 라벨 494(+106), 입력창 529(+16) 500×50 x590 가운데, 전송 56 / 아이콘 32, 오버레이 rgba(0,0,0,.5), cover·가운데. 글꼴·색 명세 값. 상태: 기본 흰 테두리 / 타이핑 중 idle / invalid #ff6633 테두리·문구, 아이콘 0.5 / valid #00c300, 아이콘 1.
   - 고정 확인: 새로고침 뒤 API 요청 0회·같은 src, 같은 브라우저 새 탭 같은 사진, 다른 브라우저(새 컨텍스트) 다른 사진. Unsplash 차단 시 Picsum seed 저장·새로고침 유지·작가 표기 없음.
   - 보조 문구는 1680 에서 한 줄(시안 이미지도 한 줄, Zeplin 상자 h43 은 상자 크기). 폼 위치는 명세 106 기준 494(Zeplin 503) — 이미 기록한 차이.
+- 5단계 진행 중(미커밋): `src/lib/placeFilters.ts`(+시험 6, parse/serialize/filter·보정) · `src/sections/PlacesSection/places.ts`(12장) · 카드 webp 16개(Commons 8장 × 800w·full, 원본 폭 이하).
+  - Commons 8장: en.wikipedia 대표 이미지(pageimages) → Commons extmetadata 로 작가·라이선스 확인(`docs/spec/commons-credits.json`). CC BY-SA 6, CC BY 1, 퍼블릭 도메인 1. Empire State 원본 846px 라 원본 폭으로. 장당 메타 요청에서 429 → 묶음 1회로 바꿔 해결.
+  - 연도 = 공사 시작 해(제공 Pisa 1173·Sagrada 1882 와 같은 기준). 새 카드 본문은 직접 작성(Wikipedia 문장 복사 안 함). 시안 오타 Pica→Pisa, ameria→America 수정. alt 는 사진을 직접 보고 확인.
+  - Radix Slider 1.6.4 소스 확인: 핸들 중심이 Root 양끝에서 반지름(20px) 안쪽을 오감 → 트랙 좌우 20px 안쪽이면 Zeplin 트랙 x26~383 과 1px 이내.
+- 5단계 마무리: `src/lib/useUrlFilters.ts`, `src/sections/PlacesSection/`(섹션·ContinentTabs·YearRangeSlider·PlaceCard·CSS 3개), App 에 섹션 추가.
+  - 대륙: `<fieldset>`+숨긴 legend, 라디오(투명, label 전체 덮음) — 화살표 이동은 브라우저 기본. 변경은 pushState, 초기화도 pushState, 슬라이더는 replaceState. 첫 렌더에 보정한 값으로 URL replace. 필터 키 3개만 바꾸고 다른 쿼리(utm 등)·해시는 유지.
+  - 결과 수 `role=status`(숨김, 단수 "1 place"), 결과 없음은 카드 한 줄 높이(415) 상자 + Reset filters — 필터를 바꿔도 아래가 튀지 않게.
+  - 카드 이미지는 800w 한 장(1680 에서 365px, 2배 화면 730px). full 은 6단계 다이얼로그용. 핸드오프의 srcset 계획에서 바꿈 — full 폭이 장마다 달라 w 서술자를 따로 들고 다닐 이득이 없음.
+  - **실측으로 찾은 결함 2개**:
+    1. Radix Slider 가 포인터를 Root 폭(398)으로 값에 옮기는데 핸들은 반지름(20)만큼 안쪽(358)을 오가 핸들을 잡고 1px 움직이면 19px(53년) 튐. → 핸들 요소 폭 0(in-bounds offset 0) + 원은 `::before`, Root 를 트랙과 같은 폭으로. 후: 1px → 1.1px(3년), 핸들 중심 = 트랙 양끝(542.8 / 900.8). 원 가장자리를 잡으면 중심이 포인터로 붙는 건 네이티브 range 와 같은 동작이라 둠.
+    2. `?continent=asia#places` 를 직접 열면 scrollY 0 — React 가 섹션을 그리기 전에 브라우저 앵커 스크롤이 지나감. → App 첫 렌더 뒤 해시 요소로 `scrollIntoView`. 후: 1563(문서 끝 한계, 섹션 top 1600).
+  - 별도 패스 리뷰(code-reviewer) 7건 중 5건 반영:
+    - 깨진 해시(`#%`)에 `decodeURIComponent` 가 던져 앱이 내려갈 수 있음 → try/catch.
+    - 슬라이더를 끄는 동안 값마다 replaceState(Safari·Firefox 는 잦으면 SecurityError) → 끄는 중엔 화면만, URL 은 놓을 때 한 번(`onValueCommit`). 실측: 100번 이동 동안 0회, 놓은 뒤 1회. 결과 수 낭독 누적도 같이 줄어듦.
+    - Reset 버튼이 사라지며 포커스가 body 로 떨어짐 → 돌아온 카드 목록으로 포커스.
+    - 필터가 기본값이어도 다른 쿼리를 재직렬화(`?flag` → `?flag=`) → 필터 키가 이미 맞으면 URL 을 건드리지 않음.
+    - 두 핸들이 40px 안으로 붙으면 To 가 From 숫자를 가림(재현) → 조작 중인 핸들을 위로. Radix 가 감싼 span 의 transform 이 쌓임 맥락이라 z-index 는 그 span 에(`:has`).
+    - 안 고침: 라디오를 화살표로 옮길 때마다 pushState — 네이티브 라디오는 화살표가 곧 선택이고 각 상태가 다른 필터라 둠.
+  - 시험 67개(섹션3 11 + App 해시 3 추가). 네거티브 컨트롤: 대륙 replaceState → 1 실패, popstate 무시 → 1, 연도 무시 → 4, 초기 URL 보정 안 함 → 1, 해시 스크롤 끔 → 1, 깨진 해시 try/catch 제거 → 1, Reset 포커스 끔 → 1, 필터 키 같아도 재직렬화 → 1, `eslint-disable`(목록 tabIndex) 제거 → lint 1 오류. 원복 후 전부 통과. "끄는 중 URL 기록" 은 jsdom 이 포인터 드래그를 못 봐 시험이 못 잡음 → 실브라우저 호출 수로 확인(8단계 e2e 후보).
+  - 1680px 실측(headless, `vite preview`): 섹션 y1600 h863(=120+72+59+50+67+415+80), 제목 1720 Exo 2 48/72 -0.72px, 필터 1851(+59) 높이 50·inset 1px rgba(0,0,0,.5)·알약, 탭 h40 Exo 2 16 -0.24px 활성 검정/흰 글자, 탭 사이 5, 슬라이더 408×50·트랙 358×10 #999·원 40 검정·숫자 Exo 2 14 자간 기본, 카드 1968(+67) 365×415 간격 20·#ececec·r10·안쪽 15/20/20, 제목행 h20, 이미지 +44·325×204.9 r5 cover, 본문 +20 14px 6줄 clamp. 마우스 드래그·트랙 클릭·탭 클릭(히스토리 +1씩)·뒤로 가기·라디오 화살표 동작 확인.
+  - 시안과 다른 곳: 탭 틀 폭 417.8(Zeplin 408) — 시안 레이블 오타 "ameria"(81) 를 "America"(89.9) 로 고친 몫.
+  - 내 실수: 새 파일로 알고 `cat >` 로 `src/App.test.tsx` 를 덮어써 기존 시험 1개가 사라짐 → 시험 수가 기대(65)보다 1 적어 알아채고 git 원본에서 복원. 재발 방지: 새 파일은 Write 도구로 만든다(읽지 않은 기존 파일은 덮어쓰기를 거부함).
+  - 내 실수 2: 측정 스크립트가 상대 경로로 스크린샷을 저장해 저장소 루트에 png 2개가 생겼고, 그 사이 scratchpad 의 옛 사진을 보고 '수정이 안 먹었다' 고 오판할 뻔함. 지움. 재발 방지: 스크립트 출력은 절대 경로.

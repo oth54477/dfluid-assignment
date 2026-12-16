@@ -1,0 +1,74 @@
+/* 섹션 3 — 값은 docs/spec/spec.json 「레이아웃」 표 (1680px 기준) */
+.section {
+  padding-top: var(--s3-pad-top);
+  padding-bottom: var(--s3-pad-bottom);
+  background: var(--color-bg);
+}
+
+.title {
+  composes: sectionTitle from '../../styles/typography.module.css';
+  color: var(--color-text);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--filter-gap);
+  margin-top: var(--s3-title-gap);
+}
+
+/* 가로 레일 — 1680 에서 열 폭 (1520 - 20×3) / 4 = 365px, 나머지는 가로 스크롤 */
+.list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--card-cols) - 1) * var(--gap)) / var(--card-cols));
+  gap: var(--gap);
+  margin: var(--s3-filter-gap) 0 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.list:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 4px;
+}
+
+.item {
+  display: flex;
+}
+
+/* 결과 없음 — 카드 한 줄과 같은 높이라 필터를 바꿔도 아래 내용이 튀지 않는다 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: var(--card-min-height);
+  margin-top: var(--s3-filter-gap);
+  border-radius: var(--card-radius);
+  background: var(--color-card-bg);
+}
+
+.emptyText {
+  composes: placeTitle from '../../styles/typography.module.css';
+  color: var(--color-text);
+}
+
+.reset {
+  composes: tab from '../../styles/typography.module.css';
+  height: var(--tab-height);
+  padding-inline: var(--tab-pad-x);
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  cursor: pointer;
+}
+
+.reset:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}

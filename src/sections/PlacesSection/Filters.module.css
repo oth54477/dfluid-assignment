@@ -1,0 +1,185 @@
+/*
+ * 섹션 3 필터 — 값은 docs/spec/spec.json 「레이아웃」 표 (1680px 기준).
+ * 알약 틀의 1px 테두리는 inset 그림자로 그린다(Figma 안쪽 선과 같음) — 높이 50 = 안쪽 여백 5 + 탭 40 + 5 를 그대로 지키려고.
+ */
+.tabs,
+.slider {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--filter-height);
+  margin: 0;
+  padding: var(--filter-pad);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-filter-border);
+}
+
+.tabs {
+  flex: none;
+  gap: 5px; /* [zeplin] 탭 사이 */
+}
+
+.slider {
+  flex: 1 1 var(--slider-max);
+  max-width: var(--slider-max);
+}
+
+/* 고대비 모드에선 그림자가 지워지므로 실제 테두리로 */
+@media (forced-colors: active) {
+  .tabs,
+  .slider {
+    border: 1px solid CanvasText;
+    padding: calc(var(--filter-pad) - 1px);
+  }
+}
+
+/* ── 대륙 탭 ── */
+.tab {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tabLabel {
+  composes: tab from '../../styles/typography.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px; /* [zeplin] All·Asia 탭 폭 */
+  height: var(--tab-height);
+  padding-inline: var(--tab-pad-x);
+  border-radius: 999px;
+  color: var(--color-text);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.tab:hover .tabLabel {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.radio:checked + .tabLabel {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.radio:focus-visible + .tabLabel {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .radio:checked + .tabLabel {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* ── 연도 슬라이더 ──
+ * Radix 는 포인터 위치를 Root 폭으로 값에 옮기는데, 핸들에 폭이 있으면 그 반지름만큼 안쪽으로 들여 그린다.
+ * 둘이 어긋나 핸들을 잡자마자 최대 19px(53년) 튀었다(1680 실측). 그래서 핸들 요소 폭을 0 으로 두어 들여쓰기를 없애고
+ * 원은 ::before 로 그리며, Root 를 트랙과 같은 폭(틀 안쪽에서 반지름 20px 씩 들임)으로 맞춰 포인터와 핸들을 1:1 로 둔다.
+ */
+.sliderRoot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: var(--slider-thumb);
+  margin-inline: calc(var(--slider-thumb) / 2);
+  touch-action: none;
+  user-select: none;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: var(--slider-track);
+  background: var(--color-slider-track);
+}
+
+.range {
+  position: absolute;
+  height: 100%;
+  background: var(--color-text);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 0;
+  height: var(--slider-thumb);
+  cursor: grab;
+}
+
+.thumb::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--slider-thumb) / -2);
+  width: var(--slider-thumb);
+  height: var(--slider-thumb);
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+/* 숫자는 포인터를 받지 않아야 누른 대상이 핸들 자신이 된다(Radix 가 핸들로 알아본다) */
+.thumbValue {
+  composes: thumb from '../../styles/typography.module.css';
+  position: absolute;
+  top: 0;
+  left: calc(var(--slider-thumb) / -2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--slider-thumb);
+  height: var(--slider-thumb);
+  color: var(--color-bg);
+  pointer-events: none;
+}
+
+.thumb:active {
+  cursor: grabbing;
+}
+
+/* 두 핸들이 약 112년(40px) 안으로 붙으면 원이 겹친다 — 조작 중인 핸들의 숫자가 위로 오게.
+ * Radix 가 핸들을 감싼 span 에 transform 을 걸어 쌓임 맥락이 생기므로 z-index 는 그 span 에 건다. */
+.sliderRoot > span:has(> .thumb:focus),
+.sliderRoot > span:has(> .thumb:active) {
+  z-index: 1;
+}
+
+.thumb:focus-visible {
+  outline: none;
+}
+
+.thumb:focus-visible::before {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .thumb::before {
+    background: CanvasText;
+  }
+
+  .thumbValue {
+    color: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabLabel {
+    transition: none;
+  }
+}

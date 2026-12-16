@@ -1,0 +1,66 @@
+[
+ {
+  "slug": "angkor-wat",
+  "file": "Angkor Wat.jpg",
+  "author": "Bjørn Christian Tørrissen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg"
+ },
+ {
+  "slug": "empire-state",
+  "file": "Empire State Building (aerial view).jpg",
+  "author": "Sam Valadi",
+  "license": "Public domain",
+  "licenseUrl": null,
+  "source": "https://commons.wikimedia.org/wiki/File:Empire_State_Building_%28aerial_view%29.jpg"
+ },
+ {
+  "slug": "himeji-castle",
+  "file": "Himeji castle in may 2015.jpg",
+  "author": "Nikos Kitsakis",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg"
+ },
+ {
+  "slug": "machu-picchu",
+  "file": "Machu Picchu, 2023 (012).jpg",
+  "author": "Draceane",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu%2C_2023_%28012%29.jpg"
+ },
+ {
+  "slug": "royal-exhibition",
+  "file": "Royal exhibition building tulips straight.jpg",
+  "author": "Photograph taken by Diliff and straightened by Ian Fieggen",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:Royal_exhibition_building_tulips_straight.jpg"
+ },
+ {
+  "slug": "sydney-opera-house",
+  "file": "Sydney opera house side view.jpg",
+  "author": "Mfield, Matthew Field, http://www.photography.mattfield.com",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg"
+ },
+ {
+  "slug": "taj-mahal",
+  "file": "Taj Mahal (Edited).jpeg",
+  "author": "Yann; edited by Jim Carter",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg"
+ },
+ {
+  "slug": "forbidden-city",
+  "file": "The Forbidden City - View from Coal Hill.jpg",
+  "author": "Pixelflake",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Forbidden_City_-_View_from_Coal_Hill.jpg"
+ }
+]

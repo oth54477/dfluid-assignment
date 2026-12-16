@@ -1,0 +1,54 @@
+/* 장소 카드 — 값은 docs/spec/spec.json 「레이아웃」·「타이포그래피」 표 (1680px 기준) */
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: var(--card-min-height);
+  padding: var(--card-pad-top) var(--card-pad) var(--card-pad);
+  border-radius: var(--card-radius);
+  background: var(--color-card-bg);
+}
+
+/* 제목행 — [zeplin] 높이 20, 이미지는 카드 위에서 44 (15 + 20 + 9) */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+}
+
+.title {
+  composes: placeTitle from '../../styles/typography.module.css';
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.year {
+  composes: placeYear from '../../styles/typography.module.css';
+  flex: none;
+  color: var(--color-text);
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  margin-top: 9px; /* [zeplin] */
+  aspect-ratio: var(--card-image-ratio);
+  border-radius: var(--card-image-radius);
+  object-fit: cover;
+}
+
+.body {
+  composes: placeBody from '../../styles/typography.module.css';
+  display: -webkit-box;
+  margin-top: 20px; /* [zeplin] 이미지 → 본문 */
+  overflow: hidden;
+  color: var(--color-text);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--card-body-lines);
+  line-clamp: var(--card-body-lines);
+}
