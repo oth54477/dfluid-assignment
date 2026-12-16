@@ -1,0 +1,92 @@
+/* 뉴스레터 — 명세 「뉴스레터 입력창」·「유효성 검사」. 문구 위치는 Figma @Input validation 측정 */
+.form {
+  --field-border: var(--color-input-fg);
+  --send-opacity: 1;
+
+  width: 100%;
+  max-width: var(--form-max);
+  margin-inline: auto;
+}
+
+.form[data-status='valid'] {
+  --field-border: var(--color-valid);
+}
+
+.form[data-status='invalid'] {
+  --field-border: var(--color-invalid);
+  --send-opacity: 0.5;
+}
+
+.label {
+  composes: label from '../../styles/typography.module.css';
+  display: block;
+  color: var(--color-input-fg);
+}
+
+.field {
+  position: relative;
+  margin-top: var(--input-label-gap);
+}
+
+.input {
+  composes: input from '../../styles/typography.module.css';
+  display: block;
+  width: 100%;
+  height: var(--input-height);
+  padding: 0 var(--send-width) 0 16px; /* [figma] 글자 시작 16px */
+  border: 1px solid var(--field-border);
+  border-radius: var(--input-radius);
+  background: var(--color-input-bg);
+  -webkit-backdrop-filter: blur(var(--input-blur));
+  backdrop-filter: blur(var(--input-blur));
+  color: var(--color-input-fg);
+  transition: border-color 150ms ease-out;
+}
+
+.input::placeholder {
+  color: var(--color-input-fg);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--field-border);
+  outline-offset: 2px;
+}
+
+.send {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--send-width);
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--input-radius) var(--input-radius) 0;
+  background: none;
+  cursor: pointer;
+}
+
+.send img {
+  width: var(--send-icon);
+  height: var(--send-icon);
+  opacity: var(--send-opacity);
+  transition: opacity 150ms ease-out;
+}
+
+.error,
+.success {
+  composes: input from '../../styles/typography.module.css';
+  margin-top: 8px; /* [figma] 입력창 → 문구 */
+  padding-left: 16px;
+  text-align: left;
+}
+
+.error {
+  color: var(--color-invalid);
+}
+
+/* 비어 있어도 숨기지 않는다 — display:none 인 live region 은 내용이 생겨도 읽히지 않는 스크린리더가 있다 */
+.success {
+  color: var(--color-input-fg);
+}

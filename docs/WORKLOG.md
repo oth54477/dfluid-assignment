@@ -25,3 +25,14 @@
   - 시험: 셔플 6개(원소 보존·불변·순열 6가지 균등 6000회 ±15%) + 섹션 5개(구조·alt·링크·Math.random 모킹 순서·재렌더 유지).
   - 네거티브 컨트롤: `sort(() => random()-0.5)` 셔플 → 2개 실패, 섞지 않음 → 2개 실패, 링크 `#nowhere` → 1개 실패. 원복 후 12/12 통과.
   - 1680px 실측(Playwright headless, `vite preview`): 제목 y120 h144, 카드 y398(=264+134), 카드 폭 493.3(Zeplin 493/494), 사진→제목 40, 제목→본문 24, 본문→링크 24, 카드 높이 352(Zeplin 과 같음), 섹션 높이 860(=120+144+134+352+110). 폰트·크기·줄간격·자간(-0.72/-0.36/-0.27px)·색·hover(#087dc3) 모두 명세 값. 본문 줄바꿈 위치도 시안과 같음.
+- 4단계 섹션 2: `src/lib/background.ts`(로더·저장·srcset), `src/lib/email.ts`, `src/sections/BackgroundSection/`(섹션·뉴스레터 폼).
+  - Unsplash 앱 `dfluid-assignment`(Demo 50회/시간) 키는 `.env.local`(gitignore). 키 확인 요청 1회 200.
+  - 배경: localStorage `dfluid:background:v1` 에 있으면 요청 없이 사용(첫 렌더부터 → 재방문 깜빡임 없음). 없으면 `/photos/random` 1회 → 저장 → `download_location` 호출(기다리지 않음). 키 없음·실패면 Picsum, seed 를 브라우저마다 무작위로 만들어 저장 — 대체 경로에서도 "랜덤 + 고정". 같은 로더는 요청을 한 번만(StrictMode 이중 effect 대비).
+  - 작가 표기 "Photo by X on Unsplash"(UTM) 를 섹션 오른쪽 아래에 — 시안에 없지만 Unsplash 가이드 필수. Picsum 일 땐 표시 안 함.
+  - 뉴스레터: 첫 검증은 blur(빈 값 제외)·submit, 이후 입력마다. invalid 면 `aria-invalid`·`aria-describedby`, 제출 시 입력창 포커스. 유효 제출은 "Thanks! You're subscribed."(role=status, 전송 없음).
+  - Figma `@Input validation` 을 Aside(로그인 없는 보기 모드)로 147% 확대해 측정: 입력창 50×500, 글자 시작 16px, 오류 문구 Exo 2 16px·입력창 아래 약 8px·왼쪽 16px, invalid 아이콘 반투명. 명세에 없는 값이라 CSS 에 `[figma]` 표시.
+  - 시험 환경에서 `fetch` 를 막음(setup.ts) — 시험이 Unsplash 한도를 쓰지 않게.
+  - 시험 47개. 네거티브 컨트롤: 저장 무시 → 1 실패, download 트래킹 제거 → 1 실패, 느슨한 정규식(`/@/`) → 6 실패, 타이핑 중 즉시 검증 → 3 실패. 원복 후 47/47.
+  - 1680px 실측(headless, `vite preview`): 섹션 y860 h740, 제목 152, 본문 211(+23), 구분선 333(+32) 1px rgba(255,255,255,.5), 보조 문구 366(+32), 라벨 494(+106), 입력창 529(+16) 500×50 x590 가운데, 전송 56 / 아이콘 32, 오버레이 rgba(0,0,0,.5), cover·가운데. 글꼴·색 명세 값. 상태: 기본 흰 테두리 / 타이핑 중 idle / invalid #ff6633 테두리·문구, 아이콘 0.5 / valid #00c300, 아이콘 1.
+  - 고정 확인: 새로고침 뒤 API 요청 0회·같은 src, 같은 브라우저 새 탭 같은 사진, 다른 브라우저(새 컨텍스트) 다른 사진. Unsplash 차단 시 Picsum seed 저장·새로고침 유지·작가 표기 없음.
+  - 보조 문구는 1680 에서 한 줄(시안 이미지도 한 줄, Zeplin 상자 h43 은 상자 크기). 폼 위치는 명세 106 기준 494(Zeplin 503) — 이미 기록한 차이.

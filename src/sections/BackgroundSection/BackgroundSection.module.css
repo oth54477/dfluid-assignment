@@ -1,0 +1,85 @@
+/* 섹션 2 — 값은 docs/spec/spec.json 「레이아웃」 표 (1680px 기준) */
+.section {
+  position: relative;
+  isolation: isolate;
+  height: var(--s2-height);
+  overflow: hidden;
+  background-color: #1a1a1a; /* 사진이 뜨기 전 — Unsplash 면 사진 대표색으로 덮어씀 */
+  text-align: center;
+}
+
+/* 사진 위 어둡게 — 명세 배경 오버레이 */
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-overlay);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+.image[data-loaded='true'] {
+  opacity: 1;
+}
+
+.content {
+  padding-top: var(--s2-pad-top);
+}
+
+.title {
+  composes: cardTitle from '../../styles/typography.module.css';
+  color: var(--color-input-fg);
+}
+
+.body {
+  composes: body from '../../styles/typography.module.css';
+  margin-top: var(--s2-title-gap);
+  color: var(--color-on-image-body);
+}
+
+.divider {
+  height: 1px;
+  margin: var(--s2-divider-gap) 0;
+  border: 0;
+  background: var(--color-on-image-divider);
+}
+
+.sub {
+  composes: sub from '../../styles/typography.module.css';
+  color: var(--color-on-image-sub);
+}
+
+.form {
+  margin-top: var(--s2-form-gap);
+}
+
+/* Unsplash 가이드의 작가 표기 — 시안에 없어 눈에 덜 띄게 오른쪽 아래 */
+.credit {
+  composes: sub from '../../styles/typography.module.css';
+  position: absolute;
+  right: var(--page-gutter);
+  bottom: 16px;
+  color: var(--color-on-image-sub);
+}
+
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.credit a:hover {
+  color: var(--color-input-fg);
+}
