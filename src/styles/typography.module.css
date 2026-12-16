@@ -1,0 +1,97 @@
+/* 명세 「폰트와 타이포그래피」 표의 역할별 스타일. 컴포넌트 CSS 에서 composes 로 쓴다. */
+.sectionTitle {
+  font-family: var(--font-exo);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1.5;
+  letter-spacing: var(--tracking);
+}
+
+.cardTitle {
+  font-family: var(--font-montserrat);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 36px;
+  letter-spacing: var(--tracking);
+}
+
+.body {
+  font-family: var(--font-montserrat);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 30px;
+  letter-spacing: var(--tracking);
+}
+
+.link {
+  font-family: var(--font-exo);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 30px;
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+}
+
+.sub {
+  font-family: var(--font-montserrat);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: var(--tracking);
+}
+
+.label {
+  font-family: var(--font-exo);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: normal;
+  letter-spacing: var(--tracking);
+}
+
+.input {
+  font-family: var(--font-exo);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: normal;
+  letter-spacing: var(--tracking);
+}
+
+.tab {
+  font-family: var(--font-exo);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: normal;
+  letter-spacing: var(--tracking);
+}
+
+.thumb {
+  font-family: var(--font-exo);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: normal;
+}
+
+.placeTitle {
+  font-family: var(--font-montserrat);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: normal;
+  letter-spacing: var(--tracking);
+}
+
+.placeYear {
+  font-family: var(--font-montserrat);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: normal;
+  letter-spacing: var(--tracking);
+}
+
+.placeBody {
+  font-family: var(--font-montserrat);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: var(--tracking);
+}

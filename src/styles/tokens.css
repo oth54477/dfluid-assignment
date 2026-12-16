@@ -1,0 +1,77 @@
+/*
+ * 디자인 토큰 — 정본: docs/spec/spec.json (1680px 폭 기준).
+ * 명세에 없는 값만 Zeplin 레이어 좌표(docs/WORKLOG.md 2026-12-16 수치)에서 가져오고 주석에 [zeplin] 으로 표시한다.
+ */
+:root {
+  /* 색상 */
+  --color-bg: #ffffff;
+  --color-text: #000000;
+  --color-text-body: rgba(0, 0, 0, 0.8);
+  --color-link: #18a0fb;
+  --color-link-hover: #087dc3;
+  --color-card-bg: #ececec;
+  --color-slider-track: #999999;
+  --color-filter-border: rgba(0, 0, 0, 0.5);
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  --color-on-image-body: rgba(255, 255, 255, 0.8);
+  --color-on-image-sub: rgba(255, 255, 255, 0.6);
+  --color-on-image-divider: rgba(255, 255, 255, 0.5);
+  --color-input-bg: rgba(255, 255, 255, 0.1);
+  --color-input-fg: #ffffff;
+  --color-valid: #00c300;
+  --color-invalid: #ff6633;
+
+  /* 폰트 */
+  --font-exo: 'Exo 2', system-ui, sans-serif;
+  --font-montserrat: 'Montserrat', system-ui, sans-serif;
+  --tracking: -0.015em;
+
+  /* 레이아웃 */
+  --page-max: 1680px;
+  --page-gutter: 80px;
+  --gap: 20px;
+
+  /* 섹션 1 */
+  --s1-pad-top: 120px;
+  --s1-title-gap: 134px;
+  --s1-pad-bottom: 110px; /* [zeplin] 카드 끝 686 → 섹션 2 시작 796 */
+  --profile-size: 108px;
+  --profile-title-gap: 40px;
+  --profile-text-gap: 24px;
+
+  /* 섹션 2 */
+  --s2-height: 740px;
+  --s2-pad-top: 152px;
+  --s2-title-gap: 23px;
+  --s2-divider-gap: 32px;
+  --s2-form-gap: 106px;
+  --form-max: 500px;
+  --input-height: 50px;
+  --input-radius: 7px;
+  --input-label-gap: 16px;
+  --input-blur: 5px;
+  --send-width: 56px;
+  --send-icon: 32px;
+
+  /* 섹션 3 */
+  --s3-pad-top: 120px;
+  --s3-title-gap: 59px;
+  --s3-filter-gap: 67px;
+  --s3-pad-bottom: 80px; /* [zeplin] 카드 끝 2320 → 화면 끝 2400 */
+  --filter-height: 50px;
+  --filter-pad: 5px;
+  --tab-height: 40px;
+  --tab-pad-x: 16px;
+  --slider-max: 408px;
+  --slider-track: 10px;
+  --slider-thumb: 40px;
+  --filter-gap: 20px;
+  --card-radius: 10px;
+  --card-min-height: 415px;
+  --card-pad: 20px;
+  --card-pad-top: 15px;
+  --card-cols: 4;
+  --card-image-ratio: 360 / 227;
+  --card-image-radius: 5px;
+  --card-body-lines: 6;
+}
