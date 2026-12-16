@@ -37,14 +37,13 @@ test('섹션 구조: #places, 제목 h2, 대륙 라디오 5개(All 선택), 연�
   const section = screen.getByRole('region', { name: 'Duis tincidunt ut ligula vitae mollis.' })
   expect(section).toHaveAttribute('id', 'places')
   const group = screen.getByRole('group', { name: 'Continent' })
+  // 이름은 낭독되는 접근 이름으로 본다 — 흰 글자 층(aria-hidden 복제)은 이름에 들어가지 않아야 한다
   const radios = within(group).getAllByRole('radio')
-  expect(radios.map((r) => r.closest('label')?.textContent)).toEqual([
-    'All',
-    'Asia',
-    'Europe',
-    'America',
-    'Oceania',
-  ])
+  const names = ['All', 'Asia', 'Europe', 'America', 'Oceania']
+  expect(radios).toHaveLength(names.length)
+  names.forEach((name, i) => {
+    expect(within(group).getByRole('radio', { name })).toBe(radios[i])
+  })
   expect(screen.getByRole('radio', { name: 'All' })).toBeChecked()
   const years = within(screen.getByRole('group', { name: 'Year range' })).getAllByRole('button')
   expect(years.map((b) => b.textContent)).toEqual(['1000', '1300', '1700', '2000'])

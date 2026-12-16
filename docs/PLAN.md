@@ -54,3 +54,11 @@
 
 - 18. 카드 레일 스크롤바 숨김(`scrollbar-width: none`) — 사용자 결정. 4단계의 "얇은 스크롤바 = 마우스 사용자 단서" 를 뒤집음. 넘기기는 끌기·휠·키보드, 640 이하는 다음 장이 보이는 것이 단서. 끄는 동안 macOS 오버레이 스크롤바가 나타나 "UI 가 바뀌던" 것도 함께 사라짐.
 - 결정 12 보완: 대체 글꼴 메트릭(`size-adjust`·`ascent/descent-override`, Arial·Liberation Sans 로컬)을 실제로 구현 — 계획에만 있고 빠져 있었음.
+
+## 결정 추가 (12-17)
+
+- 19. 배포: 공개 저장소 `oth54477/dfluid-assignment` + Vercel CLI production `https://dfluid-assignment-zeta.vercel.app`(사용자 승인). Unsplash 키는 `--type config`(공개, 결정 15). 데모 키 시간당 50회 — 다 쓰면 picsum 대체.
+- 20. 새로고침 스크롤: 자동 복원 유지 + 앱 보조(pagehide 에 sessionStorage 저장, 첫 커밋에 reload·back_forward 면 맞춤) — 사용자는 "직접 관리" 를 골랐으나 manual 은 같은 문서 안 뒤로 가기 복원을 없애(리뷰) 보조로 좁힘. flushSync 는 해시 튐 재발로 기각.
+- 21. 대륙 탭 검정 배경 미끄러짐(사용자 승인, 12-17) — 표시 요소 하나, 200ms ease-in-out-strong, 줄이기면 바로.
+- 22. 연도 드래그(사용자 승인, 12-17) — 연속 슬라이더가 아니라 "지점에서 눌러 끌다 다른 지점에서 놓으면 범위"(가장 가까운 지점에 붙는 미리보기, 놓을 때 push 1회). 두 번 누르기·키보드는 그대로, 같은 지점에서 놓으면 시작점 대기, 끄는 중 Esc 취소, 터치 `touch-action: pan-y`·적용 직후 click 1회 무시.
+- 23. 대륙 탭 글자색(리뷰 2 중요, 사용자 선택 12-17): 흰 글자 층 clip — 탭마다 `aria-hidden` 복제 글자(`data-ink`)를 얹고 배경 모양으로 자른다. 배경·층이 묶음의 등록 변수(`@property --tab-x·--tab-w`)를 함께 읽어 같은 프레임에 움직인다. 바탕 글자는 늘 검정, 글자 색 전환 없음. 기각: 타이밍 맞추기(반쯤 덮인 프레임 남음), mix-blend-mode(명세 색 #fff/#000 단언 대상이 무너짐). 대가: 동작 줄이기에서 옛 150ms 글자 색 바뀜 없이 즉시 바뀜.

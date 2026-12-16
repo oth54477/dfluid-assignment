@@ -151,3 +151,41 @@
   - test-first: motion e2e(기본 transform·곡선 / 줄이기 전환 없음) — 기본은 구현 전 실패, 줄이기는 reduce 블록 빼면 실패(NC). interactions 의 구간 위치 단언은 전환이 끝난 뒤 재게 바꿈.
   - 게이트: format·lint·typecheck·단위 84·build·e2e 44 초록. 느낌(2~5배 느리게 눈으로)은 확인 못 함.
   - 뺀 후보와 이유: 카드 차례 등장(첫 로드 억제·측정 충돌로 비용 큼), 커서·자석·기울기(명세 밖 화면 변화), 스크롤 등장, 이미지 hover 확대(hover 결정 번복), 다이얼로그 카드 원점(모달은 가운데), #places smooth 스크롤(새로고침 튐 수정과 충돌).
+- 첫 CI·배포(12-17): 공개 저장소 `oth54477/dfluid-assignment` push(사용자 승인, 히스토리 전체 키·회사 메일 0건 확인 후). 첫 CI 에서 `fonts.spec` 은 Linux 도 통과, e2e 1개 실패 — "#places 새로고침 튀지 않음"(0 기대 300).
+  - Vercel production `https://dfluid-assignment-zeta.vercel.app`(사용자 승인 — CLI, 키는 `--type config` 공개 변수, 결정 15). 배포본 headless 확인: 섹션 860·740·863, 카드 12, 깨진 이미지 0, Asia 필터 4장. Unsplash 403 = 데모 키 시간당 50회 소진(`x-ratelimit-remaining: 0`) — picsum 대체로 설계대로 뜸.
+- 새로고침 스크롤 복원 경쟁(12-17, 사용자 결정: 복원 직접 관리):
+  - 로컬 부하(workers 8) 재현 24회 중 11회. 처음 가설 "page.reload 가 스크롤 기록 전에 떠남" → 페이지 안 `location.reload()` 로도 27/60 실패해 기각. 기록: 실패·성공 모두 load 때 문서 높이 600(창 높이) — **React 가 load 뒤 그려** 복원 순간 문서가 짧으면 0.
+  - 시도 2 `flushSync` 첫 렌더(DOMContentLoaded 전 높이 2463) → 새로고침 30/30 이 0→1600→300 프레임(브라우저가 먼저 #places 로 앵커 이동) — 12-16 튐 재발이라 버림.
+  - 시도 3 `history.scrollRestoration='manual'` + 앱 복원 → 부하 120 통과했으나 별도 패스 리뷰 중요: 같은 문서 안 뒤로 가기(LEARN MORE 앵커·필터 pushState) 복원이 사라짐 → 버림. 새 e2e "앵커로 내려갔다 뒤로 → 원래 위치" 가 manual 이면 실패함을 확인(NC).
+  - 고침(최종): 자동 복원은 그대로, `pagehide` 에 `sessionStorage['dfluid:scroll:'+href]` 저장 → App `useLayoutEffect`(그리기 전)에서 reload·back_forward 면 그 값으로 먼저 맞춤(브라우저가 같은 값으로 늦게 복원해도 안 움직임, 포기한 경우만 메움). 첫 진입이면 해시 요소. pagehide 안 `history.replaceState` 는 다음 문서로 안 이어졌음(state null) → sessionStorage.
+  - 대가: 같은 주소 항목들은 값 하나를 함께 쓰고, 문서를 떠나지 않고 지나간 항목(pushState·앵커)은 값이 없거나 낡을 수 있음 — 그땐 예전 값으로 갔다 브라우저 복원으로 옮겨질 수 있음(드묾, 실측 안 함).
+  - 시험: 새로고침 시험에 CPU 20배 스로틀(경쟁 강제) — 옛 코드 10회 중 8회 실패, 새 코드 10/10. 6배는 3/10 이라 부족. 새 e2e 2개: 다른 문서 뒤로 가기(Playwright Chromium 은 bfcache 를 끈 채 뜸 — 리뷰 확인), 같은 문서 앵커 뒤로 가기. 프레임 기록(시도 3 때) 30회 모두 내용 보이는 첫 프레임부터 300.
+  - 게이트: format·lint·typecheck·단위 84·build·e2e 50(탭 미끄러짐 포함) 초록.
+- 대륙 탭 검정 배경 미끄러짐(12-17, 사용자 승인 — 제안 2): 활성 탭 배경을 탭 아래 표시 요소 하나(`data-indicator`, aria-hidden)로 그리고 `transform: translateX(--x)` + `width(--w)` 200ms `--ease-in-out-strong`(연도 구간과 같은 문법). 폭은 scaleX 면 둥근 끝이 찌그러져 width. 동작 줄이기면 바로. forced-colors 에선 숨기고 기존 Highlight.
+  - 자리는 `getBoundingClientRect`(fieldset 기준 + scrollLeft) — `offsetLeft` 는 정수 반올림으로 0.44px 어긋났음. 후 1680·1024·375·320 다섯 탭 오차 0. 640 이하 가로 스크롤 틀 안에서도 따라감.
+  - 크기 변화(반응형·글꼴 도착)는 ResizeObserver 로 전환 없이. 처음엔 값이 바뀔 때마다 관찰을 다시 걸어 곧바로 온 콜백이 막 시작한 미끄러짐을 끊었음 → 관찰은 마운트 때 한 번.
+  - test-first: motion e2e(기본 transform·width·곡선 / 줄이기 없음 / 로드·공유 링크 제자리), 탭 글자 색 시험은 키보드 선택(hover 배경 전환 배제), spec e2e 활성 탭 배경 단언을 표시 요소로 옮기고 자리·크기 = 활성 탭(0.05px). 구현 전 7개 실패 확인.
+  - NC: reduce 블록 빼기 → 실패, 크기 변화 때 전환 끄기 빼기 → 실패. 첫 자리 전환 막는 `data-animate` 는 빼도 통과 → 필요 없어 지움(첫 자리는 그리기 전 useLayoutEffect, 첫 스타일 계산엔 전환 없음).
+- 별도 패스 리뷰 2(탭 미끄러짐 + 스크롤 보조, 12-17) — 차단 0, 5건 모두 다음 세션에 반영(아래 "리뷰 2 반영"):
+  1. 중요: 미끄러지는 동안 글자 색(150ms ease)과 검정 배경(200ms ease-in-out-strong)이 어긋나 2~4프레임 글자가 안 보임(All→Oceania, 84~116ms 새 탭 글자 #d9~#f7 인데 배경 덮음 0, 옛 탭은 검정 위 회색). 시험은 속성·곡선만 봐 못 잡음. 후보: 타이밍 맞추기(부분 덮임 프레임은 남음) / 흰 글자 층을 배경 모양으로 clip / mix-blend-mode(명세 색 단언 대상 바뀜 — 명세 우선 검토).
+  2. 사소: 누름 피드백 `.tab:active .tabLabel scale` 이 글자만 줄고 배경은 그대로(전엔 알약 전체).
+  3. 사소: 첫 로드 미끄러짐을 막는 건 "그리기 전 배치" 가 아니라 ResizeObserver 첫 콜백의 transition none(주석 틀림). 로드 시험 본문의 slowMotion 은 로드 뒤라 무의미.
+  4. 사소(추정): fonts.ready 직후 한 프레임 RO 전이라 0.72px·폭 2.45px 어긋남(12회 중 5회) — spec 0.05 단언 불안정 가능(실제 30/30 통과).
+  5. 스크롤 보조: 같은 주소 여러 항목이면 낡은 값으로 가고 Chromium 이 바로잡지 않음(주석 "브라우저 복원으로 옮겨질 수 있다" 틀림) — 보조 없을 때도 0 이라 회귀는 아님. 주석 고칠 것. 탭 복제(추정).
+  - 리뷰 확인: 640 이하 스크롤 틀 위치 0, hover·forced-colors·연속 선택·StrictMode 무결, 뒤로 오면 시험 NC 유효, 바닥 새로고침 1·20배 튐 없음. Firefox·Safari 못 잼.
+- 리뷰 2 반영(12-17):
+  1. 글자색 — PLAN 결정 23(흰 글자 층 clip). test-first: 새 e2e(한 프레임 안 배경 사각형 vs 계산된 `clip-path` 를 탭 폭으로 푼 흰 글자 구간, 6회 표본·미끄러지는 도중 확인)가 구현 전 실패. NC: clip 제거·배경만 따로 600ms 전환 — 둘 다 실패. 처음 쓴 시험은 변수값으로 구간을 계산해 NC 가 통과(동어반복) → 실제 계산된 clip-path 를 읽게 고침. 0.05배속 중간 프레임 스크린샷: 배경 안 "Ameri" 흰색·밖 "ca" 검정.
+  2. 누름 — 고른 탭을 누르면 `.tabs:has(.tab:active > .radio:checked) .indicator { scale }`(개별 속성이라 자리 이동과 안 섞임). e2e 추가, NC(규칙 제거) 실패.
+  3. 주석 바로잡음(첫 미끄러짐을 막는 건 RO 첫 콜백). 로드 시험의 slowMotion 을 문서 열기 전으로 — NC(RO 의 transition none 제거) 이제 실패.
+  4. spec 색 시험의 배경 자리 단언을 `expect.poll` 로(글꼴 도착 직후 RO 전 한 프레임).
+  5. scrollRestoration 주석: 같은 주소 여러 항목이면 낡은 값으로 가고 Chromium 은 안 바로잡음(보조 없어도 0 이라 회귀 아님), 탭 복제는 추정.
+  - 단위 시험의 탭 이름을 textContent 대신 접근 이름 정확 일치로(복제 층이 'AllAll' 로 잡힘) — NC(aria-hidden 제거) 실패. spec 탭 칸 locator 를 `label input + span` 으로.
+  - 게이트: format·lint·typecheck·단위 84·build·e2e 52 초록, 탭 관련 e2e `--repeat-each=10 --workers=8` 100/100. 못 함: Firefox·Safari(`@property`·`:has` 지원 범위 안이나 미측정), 실제 느낌.
+  - 이전 세션이 남긴 vite preview(4399, 옛 scratchpad 빌드)가 e2e 서버를 막아 종료.
+- 별도 패스 리뷰 3(clip 변경, 12-17) — 중요 3·사소 1, 모두 반영:
+  1. 고른 탭 누름 때 검정 배경이 왼쪽으로 밀림(Oceania 9.7px = 0.03·x) — 개별 속성 `scale` 이 `transform: translateX()` 바깥에 적용돼 기준점이 x 만큼 왼쪽. `translate: var(--tab-x) 0` 개별 속성으로 바꿔 가운데 기준.
+  2. 누름 시험이 x≈5 인 All 만 눌러 못 잡음 → Oceania 를 고르고 눌러 배경·글자 칸 가운데·폭 비교(0.5px). 고치기 전 실패 확인.
+  3. 흰 글자 시험이 "흰 글자 ⊂ 배경" 한 방향만 → 멈춘 뒤 고른 탭은 흰 글자 = 탭 전체, 나머지 없음 단언 추가. NC `clip-path: inset(0 100% 0 0)` 가 처음엔 엉뚱한 단언에서 실패 — 파서가 `round` 없는 `inset()` 을 "잘림 없음" 으로 읽음. 정규식·1~4값 축약 풀이를 고친 뒤 의도한 단언에서 실패. clip 제거·배경만 600ms NC 도 다시 실패 확인.
+  4. 복제 글자 `user-select: none`(페이지 내 찾기 두 번 맞음은 남음 — 미측정).
+  - 리뷰 확인 무결: 320·360 폭 scrollLeft 0↔42 에서 배경·글자 칸 차 0.001px, 첫 로드 8프레임 일치·전환 0, 명세 색, forced-colors, 동작 줄이기.
+  - 게이트: format·lint·typecheck·단위 84·build·e2e 52 초록, 탭 e2e `--repeat-each=10 --workers=8` 100/100.

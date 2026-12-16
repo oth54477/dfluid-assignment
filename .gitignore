@@ -30,3 +30,5 @@ test-results
 
 # 로그인해야 보이는 Zeplin 원본 데이터 — 로컬 참고용, 공개 저장소에 올리지 않음
 docs/spec/zeplin-snapshot.json
+.vercel
+.env*

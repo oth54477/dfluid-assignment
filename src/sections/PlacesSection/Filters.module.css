@@ -15,9 +15,32 @@
   box-shadow: inset 0 0 0 1px var(--color-filter-border);
 }
 
+/* 고른 탭의 자리·폭 — 등록해야 보간된다. 묶음에서 한 번 전환하고 배경·흰 글자 층이 물려받아 같은 프레임에 움직인다 */
+@property --tab-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --tab-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --tab-l {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .tabs {
+  position: relative;
   flex: none;
   gap: 5px; /* [zeplin] 탭 사이 */
+  transition:
+    --tab-x 200ms var(--ease-in-out-strong),
+    --tab-w 200ms var(--ease-in-out-strong);
 }
 
 .slider {
@@ -51,6 +74,34 @@
 }
 
 /* ── 대륙 탭 ── */
+
+/* 활성 탭의 검정 배경 — 탭 아래에서 자리(--tab-x)·폭(--tab-w)을 옮긴다. 둥근 끝이 찌그러지지 않게 폭은 scaleX 가 아니라 width.
+ * 동작 줄이기면 바로 옮긴다 */
+.indicator {
+  position: absolute;
+  top: var(--filter-pad);
+  left: 0;
+  width: var(--tab-w);
+  height: var(--tab-height);
+  border-radius: 999px;
+  background: var(--color-text);
+  translate: var(--tab-x) 0;
+  transition: scale var(--press-duration) var(--ease-out-strong);
+}
+
+/* 고른 탭을 누르면 알약 전체가 눌린다 — 글자(.tabLabel)만 줄면 검정 배경과 어긋난다.
+ * 자리는 개별 속성 translate 라 scale 보다 먼저(바깥에서) 적용돼 배경 자신의 가운데가 기준이다.
+ * transform: translateX() 였을 땐 scale 이 그 바깥이라 기준점이 x 만큼 왼쪽 — Oceania 에서 9.7px 밀렸다(리뷰 3) */
+.tabs:has(.tab:active > .radio:checked) .indicator {
+  scale: var(--press-scale);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs {
+    transition: none;
+  }
+}
+
 .tab {
   position: relative;
   display: block;
@@ -73,12 +124,30 @@
   min-width: 64px; /* [zeplin] All·Asia 탭 폭 */
   height: var(--tab-height);
   padding-inline: var(--tab-pad-x);
+  position: relative;
   border-radius: 999px;
   color: var(--color-text);
   transition:
     background-color var(--color-duration) ease,
-    color var(--color-duration) ease,
     transform var(--press-duration) var(--ease-out-strong);
+}
+
+/* 흰 글자 층 — 탭을 덮고, 검정 배경이 이 탭에 걸친 만큼만 보이게 같은 모양으로 자른다.
+ * 왼쪽은 x - l, 오른쪽은 (l + 탭 폭) - (x + w). 둘 합이 탭 폭을 넘으면 빈 영역이라 안 보인다 */
+.tabInk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  color: var(--color-bg);
+  pointer-events: none;
+  user-select: none; /* 복제 글자 — 선택·복사에 두 번 들어가지 않게 */
+  clip-path: inset(
+    0 calc(100% + var(--tab-l) - var(--tab-x) - var(--tab-w)) 0 calc(var(--tab-x) - var(--tab-l))
+      round 999px
+  );
 }
 
 .tab:active .tabLabel {
@@ -91,9 +160,9 @@
   }
 }
 
+/* 배경은 .indicator, 흰 글자는 .tabInk 가 그린다 — hover 배경도 걷어 검정 위에 회색이 얹히지 않게 */
 .radio:checked + .tabLabel {
-  background-color: var(--color-text);
-  color: var(--color-bg);
+  background-color: transparent;
 }
 
 .radio:focus-visible + .tabLabel {
@@ -120,6 +189,11 @@
 }
 
 @media (forced-colors: active) {
+  .indicator,
+  .tabInk {
+    display: none;
+  }
+
   .radio:checked + .tabLabel {
     background-color: Highlight;
     color: HighlightText;

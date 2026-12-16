@@ -211,9 +211,27 @@ test('색상 — 명세 16종', async ({ page }) => {
       'rgba(0, 0, 0, 0.5) 0px 0px 0px 1px inset',
     )
   }
+  // 활성 탭의 검정은 탭 아래에서 미끄러지는 표시 요소가 그린다 — 색과 함께 자리·크기가 활성 탭과 같아야 한다
   const active = s3.locator('fieldset input:checked + span')
-  await expect(active, '활성 탭 배경').toHaveCSS('background-color', 'rgb(0, 0, 0)')
-  await expect(active, '활성 탭 글자').toHaveCSS('color', 'rgb(255, 255, 255)')
+  const indicator = s3.locator('fieldset').nth(0).locator('[data-indicator]')
+  await expect(indicator, '활성 탭 배경').toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  // 흰 글자도 배경과 함께 움직이는 층(data-ink)이 그린다 — 바탕 글자는 검정 그대로
+  await expect(active.locator('[data-ink]'), '활성 탭 글자').toHaveCSS(
+    'color',
+    'rgb(255, 255, 255)',
+  )
+  // 글꼴 도착(fonts.ready) 직후 한 프레임은 ResizeObserver 가 아직 다시 재기 전이다 — 화면에 그려지기 전엔 맞춰지므로 맞춰질 때까지 기다린다
+  const gap = async () => {
+    const [a, ind] = [await rect(active), await rect(indicator)]
+    return Math.max(
+      ...(['left', 'top', 'width', 'height'] as const).map((k) => Math.abs(a[k] - ind[k])),
+    )
+  }
+  await expect.poll(gap, { message: '활성 탭 배경 자리', timeout: 2000 }).toBeLessThan(0.05)
+  const [a, ind] = [await rect(active), await rect(indicator)]
+  for (const k of ['left', 'top', 'width', 'height'] as const) {
+    expectPx(ind[k], a[k], `활성 탭 배경 ${k}`)
+  }
 
   expect(await css(s2, 'background-color', '::before'), '배경 오버레이').toBe('rgba(0, 0, 0, 0.5)')
   await expect(s2.locator('p').first(), '배경 섹션 본문').toHaveCSS(
@@ -373,7 +391,7 @@ test('레이아웃 — 섹션 3 필터와 카드', async ({ page }) => {
   expectPx(tabs.height, 50, '대륙 필터 높이')
   await expect(tabsLocator).toHaveCSS('padding', '5px')
   expect(parseFloat(await css(tabsLocator, 'border-top-left-radius'))).toBeGreaterThanOrEqual(25)
-  const tabLabels = tabsLocator.locator('label span')
+  const tabLabels = tabsLocator.locator('label input + span')
   await expect(tabLabels).toHaveCount(5)
   for (let i = 0; i < 5; i++) {
     const t = await rect(tabLabels.nth(i))
