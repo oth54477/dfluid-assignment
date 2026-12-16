@@ -22,5 +22,14 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Playwright 는 React 가 아니다 — fixture 의 use() 를 훅으로 오인하지 않게
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+      'react-refresh/only-export-components': 'off',
+    },
+  },
   prettier,
 ])
