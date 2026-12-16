@@ -1,0 +1,56 @@
+/* 섹션 1 — 값은 docs/spec/spec.json 「레이아웃」 표 (1680px 기준) */
+.section {
+  padding-top: var(--s1-pad-top);
+  padding-bottom: var(--s1-pad-bottom);
+  background: var(--color-bg);
+}
+
+.title {
+  composes: sectionTitle from '../../styles/typography.module.css';
+  color: var(--color-text);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: var(--s1-title-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.photo {
+  width: var(--profile-size);
+  height: var(--profile-size);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cardTitle {
+  composes: cardTitle from '../../styles/typography.module.css';
+  margin-top: var(--profile-title-gap);
+  color: var(--color-text);
+}
+
+.body {
+  composes: body from '../../styles/typography.module.css';
+  margin-top: var(--profile-text-gap);
+  color: var(--color-text-body);
+}
+
+.link {
+  composes: link from '../../styles/typography.module.css';
+  margin-top: var(--profile-text-gap);
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-link-hover);
+}
