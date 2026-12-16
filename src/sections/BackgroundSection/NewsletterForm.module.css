@@ -79,10 +79,18 @@
   transition: opacity var(--color-duration) ease;
 }
 
+/* 문구 칸 — 한 줄(1lh) 높이를 늘 잡아 두고 오류·완료 문구를 같은 칸에 겹친다 */
+.message {
+  composes: input from '../../styles/typography.module.css';
+  display: grid;
+  min-height: 1lh;
+  margin-top: 8px; /* [figma] 입력창 → 문구 */
+}
+
 .error,
 .success {
-  composes: input from '../../styles/typography.module.css';
-  margin-top: 8px; /* [figma] 입력창 → 문구 */
+  grid-area: 1 / 1;
+  margin: 0;
   padding-left: 16px;
   text-align: left;
 }

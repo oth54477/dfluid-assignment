@@ -2,7 +2,57 @@
 @import '@fontsource/exo-2/700.css';
 @import '@fontsource/montserrat/400.css';
 @import '@fontsource/montserrat/700.css';
+
 @import './tokens.css';
+
+/*
+ * 대체 글꼴 메트릭 보정(PLAN 결정 12) — 웹 글꼴이 오기 전 Arial 을 같은 글자 폭·줄 높이로 맞춰
+ * 글꼴이 바뀌어도 줄바꿈이 그대로이게 한다. Liberation Sans 는 Arial 과 메트릭이 같아 Linux 대비용. 없으면 1680 미만에서 섹션 2 본문이 3줄 → 4줄로 늘어 아래가 31px 밀렸다(새로고침 실측).
+ * 값: 페이지 글자 전체를 Chromium canvas 로 잰 너비 비(실제/Arial), ascent·descent 는 실제 글꼴 값(1000px 에서 잼) ÷ 그 비.
+ */
+@font-face {
+  font-family: 'Montserrat Fallback';
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 111.9%;
+  ascent-override: 86.51%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Montserrat Fallback';
+  font-weight: 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 109.75%;
+  ascent-override: 88.2%;
+  descent-override: 22.87%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Exo 2 Fallback';
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 101.16%;
+  ascent-override: 98.76%;
+  descent-override: 19.87%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Exo 2 Fallback';
+  font-weight: 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 98.25%;
+  ascent-override: 101.68%;
+  descent-override: 20.46%;
+  line-gap-override: 0%;
+}
 
 *,
 *::before,

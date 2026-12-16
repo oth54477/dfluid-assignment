@@ -7,12 +7,12 @@ const WIDTHS = [1680, 1024, 375] as const
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
 /**
- * 알려진 예외 하나 — 명세 링크 색 #18a0fb(LEARN MORE·Read more)는 배경 대비 2.81:1·2.38:1 로 AA 미달이지만
+ * 알려진 예외 하나 — 명세 링크 색 #18a0fb(LEARN MORE)는 흰 배경 대비 2.81:1 로 AA 미달이지만
  * 명세 값이라 유지한다(PLAN 결정 17, 12-16 사용자 결정). 규칙을 끄지 않고 그 전경색 노드만 빼서 다른 대비 결함은 계속 잡는다.
  */
 const SPEC_LINK_COLOR = '#18a0fb'
-/** 실측한 배경 두 가지(흰 섹션·#ececec 카드)만 — 링크 색을 새 배경에 쓰면 다시 위반으로 잡힌다 */
-const SPEC_LINK_BACKGROUNDS = ['#ffffff', '#ececec']
+/** 실측한 흰 섹션 배경만 — 링크 색을 새 배경에 쓰면 다시 위반으로 잡힌다(Read more 를 없애 #ececec 는 뺌) */
+const SPEC_LINK_BACKGROUNDS = ['#ffffff']
 
 function isSpecLinkContrast(data: unknown) {
   const d = data as { fgColor?: string; bgColor?: string } | null
@@ -62,7 +62,7 @@ for (const width of WIDTHS) {
 test.describe('상세 다이얼로그', () => {
   test('열림 상태 axe 위반 0, Esc 로 닫으면 연 버튼으로 포커스', async ({ page }) => {
     await open(page)
-    const more = page.getByRole('button', { name: /^Read more about/ }).first()
+    const more = page.getByRole('list', { name: 'Places' }).getByRole('button').first()
     await more.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()

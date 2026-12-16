@@ -126,95 +126,79 @@
   }
 }
 
-/* ── 연도 슬라이더 ──
- * Radix 는 포인터 위치를 Root 폭으로 값에 옮기는데, 핸들에 폭이 있으면 그 반지름만큼 안쪽으로 들여 그린다.
- * 둘이 어긋나 핸들을 잡자마자 최대 19px(53년) 튀었다(1680 실측). 그래서 핸들 요소 폭을 0 으로 두어 들여쓰기를 없애고
- * 원은 ::before 로 그리며, Root 를 트랙과 같은 폭(틀 안쪽에서 반지름 20px 씩 들임)으로 맞춰 포인터와 핸들을 1:1 로 둔다.
+/* ── 연도 범위(네 지점) ──
+ * [zeplin] 틀 408×50 안 원 40 의 중심 25·141·265·383, 트랙 10px 은 첫 원 중심 → 끝 원 중심.
+ * 안쪽 여백 5 + 반지름 20 = 25 이므로 .points 를 좌우 20 들이면 0~100% 가 곧 첫 원~끝 원 중심이다.
+ * 고른 범위의 트랙·지점은 검정(명세 「슬라이더 핸들과 선택 구간」), 나머지는 기본 트랙 #999.
  */
-.sliderRoot {
+.points {
   position: relative;
-  display: flex;
   flex: 1;
-  align-items: center;
-  height: var(--slider-thumb);
+  align-self: stretch;
   margin-inline: calc(var(--slider-thumb) / 2);
-  touch-action: none;
-  user-select: none;
 }
 
 .track {
-  position: relative;
-  flex: 1;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
   height: var(--slider-track);
+  margin-top: calc(var(--slider-track) / -2);
   background: var(--color-slider-track);
 }
 
 .range {
   position: absolute;
-  height: 100%;
-  background: var(--color-text);
-}
-
-.thumb {
-  position: relative;
-  display: block;
-  width: 0;
-  height: var(--slider-thumb);
-  cursor: grab;
-}
-
-.thumb::before {
-  content: '';
-  position: absolute;
   top: 0;
-  left: calc(var(--slider-thumb) / -2);
-  width: var(--slider-thumb);
-  height: var(--slider-thumb);
-  border-radius: 50%;
+  bottom: 0;
+  left: calc(var(--from) * 100%);
+  width: calc((var(--to) - var(--from)) * 100%);
   background: var(--color-text);
 }
 
-/* 숫자는 포인터를 받지 않아야 누른 대상이 핸들 자신이 된다(Radix 가 핸들로 알아본다) */
-.thumbValue {
+.point {
   composes: thumb from '../../styles/typography.module.css';
   position: absolute;
   top: 0;
-  left: calc(var(--slider-thumb) / -2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  left: calc(var(--pos) * 100%);
+  display: grid;
+  place-items: center;
   width: var(--slider-thumb);
   height: var(--slider-thumb);
+  margin-left: calc(var(--slider-thumb) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-slider-track);
   color: var(--color-bg);
-  pointer-events: none;
+  cursor: pointer;
+  transition:
+    background-color var(--color-duration) ease,
+    transform var(--press-duration) var(--ease-out-strong);
 }
 
-.thumb:active {
-  cursor: grabbing;
+.point[data-in-range='true'] {
+  background: var(--color-text);
 }
 
-/* 두 핸들이 약 112년(40px) 안으로 붙으면 원이 겹친다 — 조작 중인 핸들의 숫자가 위로 오게.
- * Radix 가 핸들을 감싼 span 에 transform 을 걸어 쌓임 맥락이 생기므로 z-index 는 그 span 에 건다. */
-.sliderRoot > span:has(> .thumb:focus),
-.sliderRoot > span:has(> .thumb:active) {
-  z-index: 1;
+.point:active {
+  transform: scale(var(--press-scale));
 }
 
-.thumb:focus-visible {
-  outline: none;
-}
-
-.thumb:focus-visible::before {
+.point:focus-visible {
   outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
 @media (forced-colors: active) {
-  .thumb::before {
-    background: CanvasText;
+  .range,
+  .point[data-in-range='true'] {
+    background: Highlight;
+    color: HighlightText;
   }
 
-  .thumbValue {
-    color: Canvas;
+  .point {
+    border: 1px solid CanvasText;
   }
 }

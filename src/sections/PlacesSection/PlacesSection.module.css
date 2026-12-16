@@ -36,8 +36,12 @@
   padding: 0;
   overflow-x: auto;
   list-style: none;
-  scrollbar-width: thin;
+  scrollbar-width: none; /* [자유] 12-16 사용자 결정 — 스크롤바 숨김. 넘기기는 끌기·휠·키보드, 640 이하는 다음 장이 보이는 것이 단서 */
   scroll-snap-type: x mandatory;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
 }
 
 /* [자유] 640 이하 — 열 수 대신 카드 폭(최대 300)으로, 다음 장이 보여 넘길 수 있다는 단서가 되게 */
@@ -54,8 +58,13 @@
   }
 }
 
-.list[data-dragging] {
+.list[data-dragging],
+.list[data-dragging] *,
+.list[data-dragging] *::after {
   cursor: grabbing;
+}
+
+.list[data-dragging] {
   scroll-snap-type: none;
   user-select: none;
 }

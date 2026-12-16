@@ -53,10 +53,7 @@ for (const reduced of [false, true]) {
     })
 
     test('다이얼로그 열림 — 기본은 투명도+크기, 줄이기는 투명도만', async ({ page }) => {
-      await page
-        .getByRole('button', { name: /^Read more about/ })
-        .first()
-        .click()
+      await page.getByRole('list', { name: 'Places' }).getByRole('button').first().click()
       await expectTransitions(
         page.getByRole('dialog'),
         reduced ? ['opacity'] : ['opacity', 'transform'],
@@ -112,16 +109,11 @@ function transitionTimings(locator: Locator) {
 test('링크 hover — 색이 150ms ease 로 바뀐다', async ({ page }) => {
   await open(page)
   await slowMotion(page)
-  const links = [
-    page.getByRole('link', { name: /^Learn more about/ }).first(),
-    page.getByRole('button', { name: /^Read more about/ }).first(),
-  ]
-  for (const link of links) {
-    await link.hover()
-    await expect
-      .poll(() => transitionTimings(link), { timeout: 2000 })
-      .toEqual([{ property: 'color', duration: 150, easing: 'ease' }])
-  }
+  const link = page.getByRole('link', { name: /^Learn more about/ }).first()
+  await link.hover()
+  await expect
+    .poll(() => transitionTimings(link), { timeout: 2000 })
+    .toEqual([{ property: 'color', duration: 150, easing: 'ease' }])
 })
 
 /*

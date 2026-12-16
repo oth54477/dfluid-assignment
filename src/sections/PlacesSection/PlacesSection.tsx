@@ -8,7 +8,7 @@ import { PlaceCard } from './PlaceCard'
 import { PlaceDialog } from './PlaceDialog'
 import { PLACES, type Place } from './places'
 import styles from './PlacesSection.module.css'
-import { YearRangeSlider } from './YearRangeSlider'
+import { YearRangePicker } from './YearRangePicker'
 
 export function PlacesSection() {
   const [filters, setFilters] = useUrlFilters()
@@ -25,7 +25,7 @@ export function PlacesSection() {
     setDetail(place)
   }
   // 닫히면 연 버튼으로 포커스를 돌려준다(브라우저 복원에 기대지 않음). 열린 동안 그 버튼이 사라졌으면
-  // (뒤로 가기로 필터가 바뀜·창 폭이 넓어져 더 이상 잘리지 않음) body 로 떨어지지 않게 목록·결과 없음 상자로
+  // (뒤로 가기로 필터가 바뀜) body 로 떨어지지 않게 목록·결과 없음 상자로
   const closeDetail = useCallback(() => {
     setDetail(null)
     const button = opener.current
@@ -57,11 +57,10 @@ export function PlacesSection() {
             value={filters.continent}
             onChange={(continent) => setFilters({ ...filters, continent }, 'push')}
           />
-          <YearRangeSlider
+          <YearRangePicker
             from={filters.from}
             to={filters.to}
-            onChange={(from, to) => setFilters({ ...filters, from, to }, 'none')}
-            onCommit={(from, to) => setFilters({ ...filters, from, to }, 'replace')}
+            onChange={(from, to) => setFilters({ ...filters, from, to }, 'push')}
           />
         </div>
         <p role="status" className="visually-hidden">
@@ -73,7 +72,7 @@ export function PlacesSection() {
           <ul ref={listRef} className={styles.list} aria-label="Places" tabIndex={0}>
             {places.map((place) => (
               <li key={place.id} className={styles.item}>
-                <PlaceCard place={place} onReadMore={openDetail} />
+                <PlaceCard place={place} onOpen={openDetail} />
               </li>
             ))}
           </ul>

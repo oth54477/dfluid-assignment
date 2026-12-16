@@ -1,76 +1,41 @@
-import { expect, open, rect, test } from './fixtures'
+import { expect, open, test } from './fixtures'
 
 /** jsdom 이 못 보는 포인터·스크롤 동작(6단계에서 실측만 했던 것)을 회귀 시험으로 */
 
-test.describe('연도 슬라이더', () => {
-  test('핸들을 잡자마자 튀지 않고 포인터와 1:1 로 따라온다', async ({ page }) => {
+test.describe('연도 지점', () => {
+  test('두 지점을 차례로 누르면 그 사이 카드만, URL 은 pushState 1회', async ({ page }) => {
     await open(page)
-    const from = page.getByRole('slider', { name: 'From year' })
-    const track = await rect(
-      page.locator('#places fieldset').nth(1).locator(':scope > span > span').first(),
-    )
-    await from.scrollIntoViewIfNeeded()
-    const box = (await from.boundingBox())!
-    const y = box.y + box.height / 2
+    const years = page.getByRole('group', { name: 'Year range' })
+    const cards = page.getByRole('list', { name: 'Places' }).locator('article')
+    const total = await cards.count()
+    const before = await page.evaluate(() => history.length)
 
-    // 핸들(폭 0, 원은 ::before) 중심을 누른다 — 값이 그대로여야 한다(예전엔 최대 53년 튐)
-    await page.mouse.move(box.x, y)
-    await page.mouse.down()
-    await expect(from).toHaveAttribute('aria-valuenow', '1000')
+    await years.getByRole('button', { name: '1000' }).click()
+    // 첫 누름 — 카드·URL 그대로
+    await expect(cards).toHaveCount(total)
+    await expect(page).toHaveURL(/\/$/)
+    await years.getByRole('button', { name: '1300' }).click()
+    await expect(page).toHaveURL(/\?to=1300$/)
+    await expect(cards.locator('h3')).toHaveText(['Italy, Pisa', 'Cambodia, Angkor Wat'])
+    expect(await page.evaluate(() => history.length)).toBe(before + 1)
+    // 고른 구간만 검정 — 트랙 선택 구간이 1000 중심 → 1300 중심
+    const range = await years.locator('[aria-hidden="true"] > span').boundingBox()
+    const p1000 = await years.getByRole('button', { name: '1000' }).boundingBox()
+    const p1300 = await years.getByRole('button', { name: '1300' }).boundingBox()
+    expect(Math.abs(range!.x - (p1000!.x + 20))).toBeLessThan(0.5)
+    expect(Math.abs(range!.x + range!.width - (p1300!.x + 20))).toBeLessThan(0.5)
 
-    // 트랙의 1/4 지점으로 → 1250, 핸들 중심 = 포인터
-    const target = track.left + track.width / 4
-    await page.mouse.move(target, y, { steps: 8 })
-    // 1px ≈ 2.8년 — 트랙 위치의 소수점 반올림이 플랫폼마다 달라 ±1년
-    await expect
-      .poll(async () => Math.abs(Number(await from.getAttribute('aria-valuenow')) - 1250))
-      .toBeLessThanOrEqual(1)
-    const after = (await from.boundingBox())!
-    expect(Math.abs(after.x - target)).toBeLessThanOrEqual(1)
-    await page.mouse.up()
+    await page.goBack()
+    await expect(cards).toHaveCount(total)
   })
 
-  test('끄는 동안 history 호출 0, 놓으면 replaceState 1회(히스토리 안 늘림)', async ({ page }) => {
-    await page.addInitScript(() => {
-      const calls = { push: 0, replace: 0 }
-      Object.assign(window, { __historyCalls: calls })
-      const push = history.pushState.bind(history)
-      const replace = history.replaceState.bind(history)
-      history.pushState = (...args) => {
-        calls.push++
-        return push(...args)
-      }
-      history.replaceState = (...args) => {
-        calls.replace++
-        return replace(...args)
-      }
-    })
+  test('시작점을 고른 뒤 Esc 면 취소', async ({ page }) => {
     await open(page)
-    const calls = () =>
-      page.evaluate(() => ({
-        ...(window as unknown as { __historyCalls: { push: number; replace: number } })
-          .__historyCalls,
-      }))
-    const before = await calls()
-    const lengthBefore = await page.evaluate(() => history.length)
-
-    const to = page.getByRole('slider', { name: 'To year' })
-    await to.scrollIntoViewIfNeeded()
-    const box = (await to.boundingBox())!
-    const y = box.y + box.height / 2
-    await page.mouse.move(box.x, y)
-    await page.mouse.down()
-    await page.mouse.move(box.x - 150, y, { steps: 15 })
-    const value = await to.getAttribute('aria-valuenow')
-    expect(Number(value)).toBeLessThan(2000)
-    expect(await calls(), '끄는 중').toEqual(before)
-
-    await page.mouse.up()
-    // 늦게 오는(디바운스 등) 호출도 세도록 잠시 기다린 뒤
-    await page.waitForTimeout(300)
-    await expect(page).toHaveURL(new RegExp(`[?&]to=${value}(&|$)`))
-    expect(await calls()).toEqual({ ...before, replace: before.replace + 1 })
-    expect(await page.evaluate(() => history.length)).toBe(lengthBefore)
+    const years = page.getByRole('group', { name: 'Year range' })
+    await years.getByRole('button', { name: '1700' }).click()
+    await expect(years.getByRole('button', { pressed: true })).toHaveText(['1700'])
+    await page.keyboard.press('Escape')
+    await expect(years.getByRole('button', { pressed: true })).toHaveText(['1000', '2000'])
   })
 })
 
@@ -93,26 +58,76 @@ test.describe('공유 링크', () => {
   })
 })
 
-// Read more 위에서 끌어도 다이얼로그가 열리지 않는지까지만 본다. Chromium 은 끌기 시작 때의 setPointerCapture 로
-// 놓은 뒤 click 이 버튼이 아니라 목록으로 가서, useDragScroll 의 click 차단(다른 브라우저 대비)은 여기서 관찰되지 않는다
+// 카드 위에서 끌어도 다이얼로그가 열리지 않는지까지만 본다. Chromium 은 끌기 시작 때의 setPointerCapture 로
+// 놓은 뒤 click 이 카드가 아니라 목록으로 가서, useDragScroll 의 click 차단(다른 브라우저 대비)은 여기서 관찰되지 않는다
 // (그 차단을 꺼도 통과 — 네거티브 컨트롤로 확인). 그 축은 단위 시험(useDragScroll)이 맡는다.
-test('레일 — 마우스로 끌면 다음 카드에 맞추고, Read more 위에서 끌어도 열리지 않는다', async ({
+test('레일 — 마우스로 끌면 다음 카드에 맞추고, 카드 위에서 끌어도 열리지 않는다', async ({
   page,
 }) => {
   await open(page)
   const list = page.getByRole('list', { name: 'Places' })
   await list.scrollIntoViewIfNeeded()
   const box = (await list.boundingBox())!
-  // Read more 버튼 위에서 시작 — 끌기와 클릭을 구분해야 하는 자리
-  const more = list.getByRole('button', { name: /^Read more/ }).first()
-  const start = (await more.boundingBox())!
+  // 첫 카드 가운데(이미지)에서 시작 — 카드 전체가 누를 자리라 끌기와 클릭을 구분해야 한다
+  const start = (await list.locator('article').first().locator('img').boundingBox())!
   const y = start.y + start.height / 2
-  await page.mouse.move(start.x + 5, y)
+  await page.mouse.move(start.x + 200, y)
   await page.mouse.down()
-  await page.mouse.move(start.x - 195, y, { steps: 10 })
+  await page.mouse.move(start.x, y, { steps: 10 })
   await page.mouse.up()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   // 카드 폭 365 + 간격 20 — 한 장 넘어감
   await expect.poll(() => list.evaluate((el) => el.scrollLeft)).toBe(385)
   expect(box.width).toBe(1520)
+})
+
+test('카드 어디를 눌러도(이미지·본문·연도) 그 카드 상세가 열린다', async ({ page }) => {
+  await open(page)
+  const card = page.getByRole('list', { name: 'Places' }).locator('article').nth(1)
+  const title = (await card.locator('h3').textContent())!
+  await card.scrollIntoViewIfNeeded()
+  for (const part of [card.locator('img'), card.locator('p').last(), card.locator('h3 + p')]) {
+    // 열기 버튼의 ::after 가 카드 전체를 덮어 그 자리의 실제 클릭을 받는다 — 요소가 아니라 좌표를 누른다
+    const b = (await part.boundingBox())!
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+    const dialog = page.getByRole('dialog', { name: title })
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(card.getByRole('button', { name: title })).toBeFocused()
+  }
+})
+
+test('레일 스크롤바는 숨긴다(12-16 사용자 결정) — 끄는 동안에도 그대로', async ({ page }) => {
+  await open(page)
+  const list = page.getByRole('list', { name: 'Places' })
+  await expect(list).toHaveCSS('scrollbar-width', 'none')
+  // 스크롤바 자리가 없다 — 클래식 스크롤바 환경이면 offsetHeight 가 그 폭만큼 크다
+  const gap = () => list.evaluate((el) => (el as HTMLElement).offsetHeight - el.clientHeight)
+  expect(await gap()).toBe(0)
+  await list.evaluate((el) => el.setAttribute('data-dragging', ''))
+  await expect(list).toHaveCSS('scrollbar-width', 'none')
+  expect(await gap()).toBe(0)
+})
+
+test.describe('뉴스레터 문구 자리', () => {
+  // 좁은 폭에선 섹션 2 높이가 내용에 따라 정해져, 문구가 생길 때 아래 섹션이 밀렸다(390 실측 27px·19px)
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('오류·구독 완료 문구가 나타나고 사라져도 아래 섹션이 움직이지 않는다', async ({ page }) => {
+    await open(page)
+    const input = page.getByPlaceholder('Enter your email')
+    const next = () =>
+      page.locator('#places').evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+    const before = await next()
+    await input.fill('emaildomaincom')
+    await input.blur()
+    await expect(page.getByText('Please enter a valid email!')).toBeVisible()
+    expect(await next(), '오류 문구').toBe(before)
+    await input.fill('email@domain.com')
+    expect(await next(), '오류 사라짐').toBe(before)
+    await input.press('Enter')
+    await expect(page.getByText("Thanks! You're subscribed.")).toBeVisible()
+    expect(await next(), '구독 완료 문구').toBe(before)
+  })
 })

@@ -61,14 +61,19 @@ export function NewsletterForm() {
           <img src={sendIcon} alt="" width={32} height={32} />
         </button>
       </div>
-      {status === 'invalid' && (
-        <p id={errorId} className={styles.error}>
-          {ERROR_MESSAGE}
+      {/* 문구 한 줄 자리를 늘 잡아 둔다 — 오류·완료 문구가 나타나도 아래 내용이 밀리지 않게(둘은 동시에 안 나옴) */}
+      <div className={styles.message}>
+        {status === 'invalid' && (
+          <p id={errorId} className={styles.error}>
+            {ERROR_MESSAGE}
+          </p>
+        )}
+        <p className={styles.success} role="status">
+          {subscribed && (
+            <span className={styles.successText}>Thanks! You&apos;re subscribed.</span>
+          )}
         </p>
-      )}
-      <p className={styles.success} role="status">
-        {subscribed && <span className={styles.successText}>Thanks! You&apos;re subscribed.</span>}
-      </p>
+      </div>
     </form>
   )
 }

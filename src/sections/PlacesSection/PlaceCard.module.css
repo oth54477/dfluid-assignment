@@ -1,5 +1,6 @@
 /* 장소 카드 — 값은 docs/spec/spec.json 「레이아웃」·「타이포그래피」 표 (1680px 기준) */
 .card {
+  position: relative; /* 열기 버튼의 ::after 가 카드 전체를 덮는 기준 */
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -53,29 +54,43 @@
   line-clamp: var(--card-body-lines);
 }
 
-/* 잘린 카드에만 — [자유] 1680 실측: 내용 396.9(본문 6줄 108) + 이 줄 18 = 414.9 < 415, 카드 높이를 바꾸지 않는다.
-   위 여백을 두면(4px) 카드가 418.9 로 커진다 */
-.more {
-  composes: placeBody from '../../styles/typography.module.css';
-  align-self: flex-start;
-  margin-top: auto;
+/* 열기 버튼 — 제목 글자 모양은 h3(placeTitle) 그대로 이어받고, ::after 로 카드 전체를 덮어 누를 자리를 넓힌다 */
+.open {
+  display: block;
+  max-width: 100%;
   padding: 0;
+  overflow: hidden;
   border: 0;
   background: none;
-  color: var(--color-link);
-  font-weight: 700;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
-  transition: color var(--color-duration) ease;
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+}
+
+/* 레일이 overflow 로 바깥 고리를 자르므로 안쪽에 그린다 */
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 2px solid var(--color-link);
+  outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .more:hover {
-    color: var(--color-link-hover);
+  .card:hover .open {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
-}
-
-.more:focus-visible {
-  border-radius: 2px;
-  outline: 2px solid var(--color-link);
-  outline-offset: 2px;
 }

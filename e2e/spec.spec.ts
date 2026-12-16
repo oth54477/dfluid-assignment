@@ -112,15 +112,20 @@ test('폰트와 타이포그래피 — 역할별 11종', async ({ page }) => {
     '대륙 필터 탭',
   )
   await expectTypo(
-    s3.getByRole('slider', { name: 'From year' }).locator('span'),
+    s3.getByRole('button', { name: '1000', exact: true }),
     { family: 'Exo 2', weight: 400, size: 14, lineHeight: 'normal', tracking: 'normal' },
     '연도 슬라이더 핸들 숫자',
   )
-  await expectTypo(
-    card.locator('h3'),
-    { family: 'Montserrat', weight: 700, size: 16, lineHeight: 'normal' },
-    '카드 제목행(제목)',
-  )
+  for (const [el, label] of [
+    [card.locator('h3'), '카드 제목행(제목)'],
+    [card.locator('h3 button'), '카드 제목행(제목 = 열기 버튼)'],
+  ] as const) {
+    await expectTypo(
+      el,
+      { family: 'Montserrat', weight: 700, size: 16, lineHeight: 'normal' },
+      label,
+    )
+  }
   await expectTypo(
     card.locator('h3 + p'),
     { family: 'Montserrat', weight: 400, size: 16, lineHeight: 'normal' },
@@ -179,15 +184,27 @@ test('색상 — 명세 16종', async ({ page }) => {
     'background-color',
     'rgb(236, 236, 236)',
   )
-  const sliderRoot = s3.locator('fieldset').nth(1).locator(':scope > span')
-  const track = sliderRoot.locator(':scope > span').first()
+  const years = s3.getByRole('group', { name: 'Year range' })
+  const track = years.locator('[aria-hidden="true"]')
   await expect(track, '슬라이더 트랙').toHaveCSS('background-color', 'rgb(153, 153, 153)')
   await expect(track.locator(':scope > span'), '슬라이더 선택 구간').toHaveCSS(
     'background-color',
     'rgb(0, 0, 0)',
   )
-  const thumb = s3.getByRole('slider', { name: 'From year' })
-  expect(await css(thumb, 'background-color', '::before'), '슬라이더 핸들').toBe('rgb(0, 0, 0)')
+  // 시안 상태(1000→1300 선택) — 범위 안 지점 검정, 밖은 기본 트랙색
+  await years.getByRole('button', { name: '1000' }).click()
+  await years.getByRole('button', { name: '1300' }).click()
+  for (const [year, color] of [
+    ['1000', 'rgb(0, 0, 0)'],
+    ['1300', 'rgb(0, 0, 0)'],
+    ['1700', 'rgb(153, 153, 153)'],
+    ['2000', 'rgb(153, 153, 153)'],
+  ]) {
+    await expect(years.getByRole('button', { name: year }), `지점 ${year}`).toHaveCSS(
+      'background-color',
+      color,
+    )
+  }
 
   for (const [i, name] of ['대륙 필터', '연도 슬라이더'].entries()) {
     expect(await css(s3.locator('fieldset').nth(i), 'box-shadow'), `필터 테두리(${name})`).toBe(
@@ -371,20 +388,22 @@ test('레이아웃 — 섹션 3 필터와 카드', async ({ page }) => {
   expectPx(slider.width, 408, '연도 슬라이더 최대 폭')
   expectPx(slider.top, tabs.top, '필터 한 줄')
   expectPx(slider.left - tabs.right, 20, '필터 사이 간격')
-  const from = s3.getByRole('slider', { name: 'From year' })
-  const to = s3.getByRole('slider', { name: 'To year' })
-  await expect(from).toHaveAttribute('aria-valuemin', '1000')
-  await expect(from).toHaveAttribute('aria-valuemax', '2000')
-  await expect(from).toHaveAttribute('aria-valuenow', '1000')
-  await expect(to).toHaveAttribute('aria-valuenow', '2000')
-  await expect(from).toContainText('1000')
-  const track = await rect(sliderLocator.locator(':scope > span > span').first())
-  expectPx(track.height, 10, '트랙 높이')
-  for (const thumb of [from, to]) {
-    expect(await css(thumb, 'width', '::before'), '핸들 지름').toBe('40px')
-    expect(await css(thumb, 'height', '::before'), '핸들 지름').toBe('40px')
-    expect(await css(thumb, 'border-radius', '::before'), '핸들 원형').toBe('50%')
+  // 네 지점 — 지름 40 원, [zeplin] 중심이 틀 왼쪽에서 25·141·265·383, 트랙 10 은 첫 중심 → 끝 중심
+  const points = sliderLocator.getByRole('button')
+  await expect(points).toHaveText(['1000', '1300', '1700', '2000'])
+  for (const [i, center] of [25, 141, 265, 383].entries()) {
+    const p = await rect(points.nth(i))
+    expectPx(p.width, 40, `지점 지름(${i})`)
+    expectPx(p.height, 40, `지점 지름(${i})`)
+    expectPx(p.left + 20 - slider.left, center, `지점 중심(${i})`)
+    expectPx(p.top - slider.top, 5, `지점 위 여백(${i})`)
+    await expect(points.nth(i)).toHaveCSS('border-radius', '50%')
   }
+  const track = await rect(sliderLocator.locator('[aria-hidden="true"]'))
+  expectPx(track.height, 10, '트랙 높이')
+  expectPx(track.left - slider.left, 25, '트랙 시작 = 첫 지점 중심')
+  expectPx(track.right - slider.left, 383, '트랙 끝 = 끝 지점 중심')
+  expectPx(track.top + 5 - slider.top, 25, '트랙 세로 가운데')
 
   // 장소 카드 — 4열, 간격 20, 모서리 10, 최소 높이 415, 안쪽 여백 15/20/20/20
   const list = s3.getByRole('list', { name: 'Places' })

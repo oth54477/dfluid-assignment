@@ -22,8 +22,8 @@
   --color-invalid: #ff6633;
 
   /* 폰트 */
-  --font-exo: 'Exo 2', system-ui, sans-serif;
-  --font-montserrat: 'Montserrat', system-ui, sans-serif;
+  --font-exo: 'Exo 2', 'Exo 2 Fallback', system-ui, sans-serif;
+  --font-montserrat: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
   --tracking: -0.015em;
 
   /* 레이아웃 */
