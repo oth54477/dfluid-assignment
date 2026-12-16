@@ -1,6 +1,6 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { PLACES } from './places'
 import { PlacesSection } from './PlacesSection'
 
@@ -155,4 +155,170 @@ test('필터가 기본값이면 다른 쿼리를 한 글자도 바꾸지 않는�
   setup()
   expect(window.location.search).toBe('?flag&q=a%20b')
   expect(window.location.hash).toBe('#x')
+})
+
+// ── 6단계: Read more 다이얼로그·레일 드래그 ──────────────────────────────
+// jsdom 은 레이아웃이 없어 scrollHeight·clientHeight 가 0 — 본문 길이로 "잘림" 을 흉내 낸다.
+// 실제 잘림 여부(1680px 폰트 적용 후)는 Playwright 실측으로 확인한다.
+function mockClamp(limit = 300) {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return (this.textContent?.length ?? 0) > limit ? 200 : 100
+  })
+}
+
+afterEach(() => vi.restoreAllMocks())
+
+const cardOf = (title: string) =>
+  screen.getByRole('heading', { level: 3, name: title }).closest('li') as HTMLElement
+
+test('본문이 실제로 잘린 카드에만 Read more 가 보인다', () => {
+  mockClamp()
+  setup()
+  const pisa = cardOf('Italy, Pisa')
+  const basil = cardOf("Russia, Saint Basil's Cathedral")
+  expect(within(pisa).getByRole('button', { name: 'Read more about Italy, Pisa' })).toBeVisible()
+  expect(within(basil).queryByRole('button', { name: /Read more/ })).toBeNull()
+})
+
+test('Read more → 상세 다이얼로그(제목·연도·전체 본문·원본 이미지), 닫으면 버튼으로 포커스가 돌아온다', async () => {
+  mockClamp()
+  const { user } = setup()
+  const pisa = PLACES[0]
+  const button = within(cardOf(pisa.title)).getByRole('button', { name: /Read more/ })
+  await user.click(button)
+
+  const dialog = screen.getByRole('dialog', { name: pisa.title })
+  expect(dialog).toHaveAttribute('open')
+  expect(within(dialog).getByText(String(pisa.year))).toBeInTheDocument()
+  expect(within(dialog).getByText(pisa.body)).toBeInTheDocument()
+  expect(within(dialog).getByRole('img', { name: pisa.image.alt })).toHaveAttribute(
+    'src',
+    pisa.image.full,
+  )
+  // 과제 제공 이미지는 출처 표기 없음
+  expect(within(dialog).queryByText(/Wikimedia Commons/)).toBeNull()
+
+  await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(button).toHaveFocus()
+})
+
+test('Commons 이미지 상세에는 작가·라이선스·원본 링크를 표기한다', async () => {
+  mockClamp()
+  const { user } = setup()
+  const angkor = PLACES.find((p) => p.id === 'angkor-wat')!
+  await user.click(within(cardOf(angkor.title)).getByRole('button', { name: /Read more/ }))
+  const dialog = screen.getByRole('dialog', { name: angkor.title })
+  expect(within(dialog).getByRole('link', { name: angkor.credit!.author })).toHaveAttribute(
+    'href',
+    angkor.credit!.source,
+  )
+  expect(within(dialog).getByRole('link', { name: angkor.credit!.license })).toHaveAttribute(
+    'href',
+    angkor.credit!.licenseUrl,
+  )
+  expect(dialog).toHaveTextContent(/via Wikimedia Commons/)
+})
+
+test('다이얼로그 바깥(배경)을 누르면 닫히고, 안쪽을 누르면 닫히지 않는다', async () => {
+  mockClamp()
+  const { user } = setup()
+  await user.click(within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ }))
+  const dialog = screen.getByRole('dialog')
+  await user.click(within(dialog).getByText(PLACES[0].body))
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+  // 모달의 ::backdrop 클릭은 target 이 dialog 자신으로 온다
+  await user.click(dialog)
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+function drag(target: Element, dx: number) {
+  fireEvent.pointerDown(target, { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 500 })
+  fireEvent.pointerMove(target, {
+    pointerType: 'mouse',
+    pointerId: 1,
+    buttons: 1,
+    clientX: 500 + dx,
+  })
+  fireEvent.pointerUp(target, { pointerType: 'mouse', pointerId: 1, clientX: 500 + dx })
+  fireEvent.click(target)
+}
+
+test('레일을 마우스로 끌고 놓은 뒤의 click 은 무시한다(드래그 ≠ 클릭)', () => {
+  mockClamp()
+  setup()
+  const button = within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ })
+  drag(button, -40)
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('임계값보다 작게 움직인 클릭은 그대로 클릭이다', () => {
+  mockClamp()
+  setup()
+  const button = within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ })
+  drag(button, 3)
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+test('드래그 뒤 click 이 오지 않았어도 다음 클릭은 먹지 않는다', () => {
+  mockClamp()
+  const { list } = setup()
+  const button = within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ })
+  fireEvent.pointerDown(list()!, { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 500 })
+  fireEvent.pointerMove(list()!, { pointerType: 'mouse', pointerId: 1, buttons: 1, clientX: 400 })
+  fireEvent.pointerUp(list()!, { pointerType: 'mouse', pointerId: 1, clientX: 400 })
+  drag(button, 0)
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+test('다이얼로그가 열린 동안 뒤 페이지 스크롤을 잠그고, 닫으면 원래 값으로 되돌린다', async () => {
+  mockClamp()
+  const html = document.documentElement
+  html.style.overflow = 'clip'
+  const { user } = setup()
+  await user.click(within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ }))
+  expect(html.style.overflow).toBe('hidden')
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  expect(html.style.overflow).toBe('clip')
+  expect(html.style.paddingRight).toBe('')
+  html.style.overflow = ''
+})
+
+test('버튼을 뗀 채(레일 밖에서 놓아 pointerup 을 못 받은 뒤) 움직이면 끌기가 아니다', () => {
+  mockClamp()
+  const { list } = setup()
+  const button = within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ })
+  fireEvent.pointerDown(list()!, { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 500 })
+  // pointerup 은 레일 밖에서 일어나 오지 않음 → 버튼 없이 hover
+  fireEvent.pointerMove(list()!, { pointerType: 'mouse', pointerId: 1, buttons: 0, clientX: 300 })
+  expect(list()).not.toHaveAttribute('data-dragging')
+  fireEvent.pointerUp(list()!, { pointerType: 'mouse', pointerId: 1, clientX: 300 })
+  fireEvent.click(button)
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+test('다이얼로그 안에서 누르고 배경에서 뗀 click(글 선택 등)으로는 닫히지 않는다', async () => {
+  mockClamp()
+  const { user } = setup()
+  await user.click(within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ }))
+  const dialog = screen.getByRole('dialog')
+  fireEvent.pointerDown(within(dialog).getByText(PLACES[0].body))
+  // 누름·뗌 대상이 다르면 click 은 공통 조상(dialog)으로 간다
+  fireEvent.click(dialog)
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+test('연 카드가 열린 동안 사라졌으면(뒤로 가기로 필터 변경) 닫을 때 목록으로 포커스', async () => {
+  mockClamp()
+  const { user, list } = setup()
+  await user.click(within(cardOf('Italy, Pisa')).getByRole('button', { name: /Read more/ }))
+  act(() => {
+    goTo('/?continent=asia')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  expect(list()).toHaveFocus()
 })

@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import layout from '../../styles/layout.module.css'
 import { DEFAULT_FILTERS, filterPlaces } from '../../lib/placeFilters'
+import { useDragScroll } from '../../lib/useDragScroll'
 import { useUrlFilters } from '../../lib/useUrlFilters'
 import { ContinentTabs } from './ContinentTabs'
 import { PlaceCard } from './PlaceCard'
-import { PLACES } from './places'
+import { PlaceDialog } from './PlaceDialog'
+import { PLACES, type Place } from './places'
 import styles from './PlacesSection.module.css'
 import { YearRangeSlider } from './YearRangeSlider'
 
@@ -13,6 +15,24 @@ export function PlacesSection() {
   const places = filterPlaces(PLACES, filters)
   const listRef = useRef<HTMLUListElement>(null)
   const focusListAfterReset = useRef(false)
+  const resetRef = useRef<HTMLButtonElement>(null)
+  const [detail, setDetail] = useState<Place | null>(null)
+  const opener = useRef<HTMLButtonElement | null>(null)
+  useDragScroll(listRef, places.length > 0)
+
+  const openDetail = (place: Place, button: HTMLButtonElement) => {
+    opener.current = button
+    setDetail(place)
+  }
+  // 닫히면 연 버튼으로 포커스를 돌려준다(브라우저 복원에 기대지 않음). 열린 동안 그 버튼이 사라졌으면
+  // (뒤로 가기로 필터가 바뀜·창 폭이 넓어져 더 이상 잘리지 않음) body 로 떨어지지 않게 목록·결과 없음 상자로
+  const closeDetail = useCallback(() => {
+    setDetail(null)
+    const button = opener.current
+    opener.current = null
+    if (button?.isConnected) button.focus()
+    else (listRef.current ?? resetRef.current)?.focus()
+  }, [])
 
   // Reset 버튼은 결과가 돌아오면 사라진다 — 포커스가 body 로 떨어지지 않게 돌아온 목록으로 옮긴다
   useEffect(() => {
@@ -53,19 +73,20 @@ export function PlacesSection() {
           <ul ref={listRef} className={styles.list} aria-label="Places" tabIndex={0}>
             {places.map((place) => (
               <li key={place.id} className={styles.item}>
-                <PlaceCard place={place} />
+                <PlaceCard place={place} onReadMore={openDetail} />
               </li>
             ))}
           </ul>
         ) : (
           <div className={styles.empty}>
             <p className={styles.emptyText}>No places match these filters.</p>
-            <button type="button" className={styles.reset} onClick={reset}>
+            <button ref={resetRef} type="button" className={styles.reset} onClick={reset}>
               Reset filters
             </button>
           </div>
         )}
       </div>
+      {detail && <PlaceDialog place={detail} onClose={closeDetail} />}
     </section>
   )
 }

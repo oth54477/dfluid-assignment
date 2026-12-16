@@ -1,0 +1,96 @@
+/* 카드 상세 다이얼로그 — 시안에 없음([자유]). 색·글꼴·모서리는 명세 토큰과 역할 스타일을 그대로 쓴다 */
+.dialog {
+  width: min(720px, 100vw - 40px);
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0; /* 안쪽 여백은 .inner 에 — dialog 자신이 받는 클릭은 배경(::backdrop) 클릭뿐이게 */
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-pad-top) var(--card-pad) var(--card-pad);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title {
+  composes: cardTitle from '../../styles/typography.module.css';
+  flex: 1;
+  min-width: 0;
+}
+
+.year {
+  composes: placeYear from '../../styles/typography.module.css';
+  flex: none;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-card-bg);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+  aspect-ratio: var(--card-image-ratio);
+  border-radius: var(--card-image-radius);
+  object-fit: cover;
+}
+
+.credit {
+  composes: sub from '../../styles/typography.module.css';
+  margin-top: 8px;
+  color: var(--color-text-body);
+}
+
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.credit a:hover {
+  color: var(--color-link-hover);
+}
+
+.body {
+  composes: body from '../../styles/typography.module.css';
+  margin-top: 20px;
+  color: var(--color-text-body);
+}

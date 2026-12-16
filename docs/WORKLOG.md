@@ -59,3 +59,21 @@
   - 시안과 다른 곳: 탭 틀 폭 417.8(Zeplin 408) — 시안 레이블 오타 "ameria"(81) 를 "America"(89.9) 로 고친 몫.
   - 내 실수: 새 파일로 알고 `cat >` 로 `src/App.test.tsx` 를 덮어써 기존 시험 1개가 사라짐 → 시험 수가 기대(65)보다 1 적어 알아채고 git 원본에서 복원. 재발 방지: 새 파일은 Write 도구로 만든다(읽지 않은 기존 파일은 덮어쓰기를 거부함).
   - 내 실수 2: 측정 스크립트가 상대 경로로 스크린샷을 저장해 저장소 루트에 png 2개가 생겼고, 그 사이 scratchpad 의 옛 사진을 보고 '수정이 안 먹었다' 고 오판할 뻔함. 지움. 재발 방지: 스크립트 출력은 절대 경로.
+- 6단계 레일·상세 다이얼로그: `src/lib/useDragScroll.ts`, `PlaceCard`(Read more), `PlaceDialog`(+CSS), 섹션에 연결.
+  - 사용자 결정: 이전/다음 버튼 없음(시안에 없음·세로 간격 명세 보존) → PLAN 결정 4 갱신. 넘기기는 마우스 드래그·키보드(목록 포커스 후 화살표, 스냅이 한 장씩 맞춤)·터치/트랙패드(브라우저 기본).
+  - 레일: `scroll-snap-type: x mandatory` + 카드 `start`. 마우스만 직접 끌기(터치·펜은 기본 스크롤): 5px 넘기 전엔 클릭, 넘으면 스냅 끄고 포인터 1:1, 놓으면 가장 가까운 카드(한 장 안에서 50px 이상 끌었으면 그 방향 다음 장)로 smooth `scrollTo` 뒤 `scrollend`(없으면 700ms)에 스냅 복원. 스냅을 켠 채 smooth 하면 브라우저가 중간에 다시 맞추려 함. 드래그 뒤 click 은 캡처 단계에서 차단, 다음 pointerdown 에서 해제. 동작 줄이기면 즉시 이동.
+  - Read more: 6줄 clamp 가 실제로 자른 카드에만(`scrollHeight > clientHeight`, ResizeObserver·`fonts.ready` 재측정). 1680 실측 12장 중 9장 잘림(Saint Basil's·Machu Picchu·Royal Exhibition 은 6줄 안).
+  - 상세: 네이티브 모달 `<dialog>`(포커스 가두기·Esc·배경 불활성은 브라우저). 배경 클릭 닫기(dialog padding 0, 안쪽은 `.inner`), 닫으면 연 버튼으로 포커스, full 이미지, Commons 이미지는 "Photo: 작가(원본 링크), 라이선스(링크), via Wikimedia Commons (resized)" — CC BY-SA 의 변경 표시 포함. 과제 제공 이미지는 표기 없음.
+  - 시험 78개(섹션3 +11, setup 에 jsdom 대역 `showModal`/`close`/`scrollTo`). 네거티브 컨트롤 12개(아래 리뷰 반영분 3개 포함): 드래그 뒤 click 안 막음·pointerdown 해제 안 함·임계값 2px·잘림 항상 true·포커스 복귀 끔·안쪽 클릭도 닫힘·작가 표기 빠짐·800w 이미지·스크롤 잠금 복원 안 함 → 각 1 실패, 원복 후 전부 통과.
+  - **실측으로 찾은 결함 2개**:
+    1. Read more 위 여백 4px 로 카드 418.9·섹션 866.9(명세 최소 415·기준 863 어긋남). 본문 6줄이 실측 108(Montserrat 14 normal = 18/줄)이라 남는 자리 18.1 < 22. → 여백 0, 카드 415·섹션 863·카드 아래 80 복귀.
+    2. 다이얼로그 열 때 `html{overflow:hidden; scrollbar-gutter:stable}` 로 잠갔더니 오버레이 스크롤바 환경에서도 15px 자리가 생겨 뒤 레일 카드가 365 → 361.25 로 흔들림. → CSS 규칙 삭제, 열 때 `innerWidth - clientWidth` 를 재서 그만큼만 padding-right. 후: 열린 동안 365 유지.
+  - 1680 실측(headless, `vite preview`): 끌기 -200 → 385(다음 장), 한 장 안 -30 → 원위치, -100 → 다음 장, +400 → 가까운 장, 끄는 중 포인터 100px = 스크롤 100px, Read more 위에서 끌고 놓아도 안 열림, 클릭 → 열림·첫 포커스 Close·html overflow hidden, Esc → 닫힘·Read more 로 포커스·잠금 해제, 배경 클릭 닫힘, 목록 포커스 + → 385 / ← 0, 콘솔 오류 0.
+  - jsdom 의 접근 가능한 이름 계산은 숨긴 span 안쪽 첫 공백을 버림("Read moreabout …"). Chrome(CDP AX 트리)은 공백 유지라 제품 결함은 아님 — 공백을 span 밖으로 빼서 두 계산을 맞춤. 섹션 1 LEARN MORE 는 같은 구조지만 Chrome 에서 정상이라 그대로.
+  - 스크롤바: `scrollbar-width: thin` 유지(버튼이 없어 마우스 사용자의 단서). 오버레이 스크롤바(macOS)에선 자리 0 이라 카드 아래 80 그대로, 클래식 스크롤바(Windows)에선 그 폭만큼 섹션이 길어짐 — 80 은 Zeplin 값(명세 아님)이라 허용.
+  - 별도 패스 리뷰(code-reviewer) 3건 + 추정 3건 — 실브라우저로 먼저 재현:
+    1. 재현됨 → 수정: 누른 채 세로로 레일 밖에서 떼면 pointerup 을 못 받아, 버튼 없이 hover 만으로 레일이 끌림(0 → 198, `data-dragging` 남음). → pointermove 에서 `buttons` 가 비었으면 끝냄. 후: 0 → 0.
+    2. 재현됨 → 수정: 다이얼로그 본문을 끌어 선택하다 배경에서 떼면 닫힘(click 이 공통 조상 dialog 로 감). → pointerdown 이 dialog 자신 + 상자 밖일 때만 배경 클릭으로 인정(dialog 자체 스크롤바도 제외). 후: 안 닫힘, 배경 클릭은 닫힘.
+    3. 이유로 수정: 열린 동안 연 버튼이 사라지면(뒤로 가기로 필터 변경·창이 넓어져 더 안 잘림) 닫을 때 포커스가 body 로. → `isConnected` 아니면 목록(없으면 Reset)으로.
+    - 추정(스냅 조기 복원·맞추는 중 다시 잡기): 측정에선 재현 안 됨(빠른 플릭 → 385). 싼 방어로 반영 — `scrollend` 는 목표에 닿았을 때만 스냅 복원, 맞추는 중 누르면 스냅 끈 채 그 자리에서 멈춤(놓으면 가까운 장: 140 → 0).
+    - 추정(가로 스크롤바 끌기 충돌): 스크롤바 영역의 pointerdown 은 무시하도록 반영. headless 는 오버레이 스크롤바라 실측 못 함 — 8단계 후보.

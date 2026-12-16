@@ -28,6 +28,20 @@
   overflow-x: auto;
   list-style: none;
   scrollbar-width: thin;
+  scroll-snap-type: x mandatory;
+}
+
+/* 마우스로 끌어 넘기기(useDragScroll) — 끄는 동안은 스냅을 끄고 포인터를 1:1 로 따른다 */
+@media (pointer: fine) {
+  .list {
+    cursor: grab;
+  }
+}
+
+.list[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
 }
 
 .list:focus-visible {
@@ -37,6 +51,7 @@
 
 .item {
   display: flex;
+  scroll-snap-align: start;
 }
 
 /* 결과 없음 — 카드 한 줄과 같은 높이라 필터를 바꿔도 아래 내용이 튀지 않는다 */
