@@ -1,0 +1,322 @@
+{
+  "draft": false,
+  "designImages": [
+    {
+      "src": "assets/design-full.webp",
+      "alt": "과제 시안 전체 화면: 프로필 카드, 배경 이미지와 뉴스레터 폼, 필터와 카드 그리드",
+      "caption": "전체 화면 시안 (데스크톱). 시안의 글자 오타(예: Pica, Ameria)는 그대로 둬도, 바로잡아도 괜찮아요."
+    }
+  ],
+  "fontNote": "Exo 2와 Montserrat는 Google Fonts에서 무료로 쓸 수 있어요. 값은 시안을 코드로 옮긴 자료에서 가져왔으니, 1680px 폭 기준이에요. 그보다 좁은 화면의 동작은 시안에 없으므로 자유롭게 정해 주세요.",
+  "fonts": [
+    {
+      "role": "섹션 제목 (1·3번째)",
+      "family": "Exo 2 Regular",
+      "weight": "400",
+      "size": "48px",
+      "lineHeight": "1.5 (72px)",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "카드 제목 / 배경 섹션 제목",
+      "family": "Montserrat Bold",
+      "weight": "700",
+      "size": "24px",
+      "lineHeight": "36px",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "본문",
+      "family": "Montserrat Regular",
+      "weight": "400",
+      "size": "18px",
+      "lineHeight": "30px",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "LEARN MORE 링크 (대문자)",
+      "family": "Exo 2 Bold",
+      "weight": "700",
+      "size": "18px",
+      "lineHeight": "30px",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "배경 섹션 보조 문구",
+      "family": "Montserrat Regular",
+      "weight": "400",
+      "size": "14px",
+      "lineHeight": "22px",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "뉴스레터 라벨",
+      "family": "Exo 2 Bold",
+      "weight": "700",
+      "size": "16px",
+      "lineHeight": "기본",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "입력창 텍스트와 placeholder",
+      "family": "Exo 2 Regular",
+      "weight": "400",
+      "size": "16px",
+      "lineHeight": "기본",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "대륙 필터 탭",
+      "family": "Exo 2 Regular",
+      "weight": "400",
+      "size": "16px",
+      "lineHeight": "기본",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "연도 슬라이더 핸들 숫자",
+      "family": "Exo 2 Regular",
+      "weight": "400",
+      "size": "14px",
+      "lineHeight": "기본",
+      "letterSpacing": "기본"
+    },
+    {
+      "role": "카드 제목행 (제목 / 연도)",
+      "family": "Montserrat Bold / Regular",
+      "weight": "700 / 400",
+      "size": "16px",
+      "lineHeight": "기본",
+      "letterSpacing": "-0.015em"
+    },
+    {
+      "role": "카드 본문 (6줄까지 표시)",
+      "family": "Montserrat Regular",
+      "weight": "400",
+      "size": "14px",
+      "lineHeight": "기본",
+      "letterSpacing": "-0.015em"
+    }
+  ],
+  "colors": [
+    {
+      "name": "배경 (1·3번째 섹션)",
+      "value": "#ffffff",
+      "use": "페이지 배경"
+    },
+    {
+      "name": "기본 글자",
+      "value": "#000000",
+      "use": "제목, 활성 탭, 슬라이더 핸들과 선택 구간"
+    },
+    {
+      "name": "본문 글자",
+      "value": "rgba(0,0,0,0.8)",
+      "use": "프로필 카드 본문"
+    },
+    {
+      "name": "링크",
+      "value": "#18a0fb",
+      "use": "LEARN MORE 링크"
+    },
+    {
+      "name": "링크 hover",
+      "value": "#087dc3",
+      "use": "LEARN MORE 링크 hover"
+    },
+    {
+      "name": "카드 배경",
+      "value": "#ececec",
+      "use": "장소 카드"
+    },
+    {
+      "name": "슬라이더 트랙",
+      "value": "#999999",
+      "use": "연도 범위 슬라이더 기본 트랙"
+    },
+    {
+      "name": "필터 테두리",
+      "value": "rgba(0,0,0,0.5)",
+      "use": "대륙 필터, 연도 슬라이더 테두리"
+    },
+    {
+      "name": "배경 오버레이",
+      "value": "rgba(0,0,0,0.5)",
+      "use": "배경 이미지 위 어둡게 처리"
+    },
+    {
+      "name": "배경 섹션 본문",
+      "value": "rgba(255,255,255,0.8)",
+      "use": "배경 섹션 본문"
+    },
+    {
+      "name": "배경 섹션 보조 문구",
+      "value": "rgba(255,255,255,0.6)",
+      "use": "배경 섹션 보조 문구"
+    },
+    {
+      "name": "구분선",
+      "value": "rgba(255,255,255,0.5)",
+      "use": "배경 섹션 1px 구분선"
+    },
+    {
+      "name": "입력창 배경",
+      "value": "rgba(255,255,255,0.1)",
+      "use": "뉴스레터 입력창 (backdrop blur 5px)"
+    },
+    {
+      "name": "입력창 테두리와 글자",
+      "value": "#ffffff",
+      "use": "뉴스레터 입력창"
+    },
+    {
+      "name": "Valid",
+      "value": "#00c300",
+      "use": "뉴스레터 입력창 유효 상태 테두리"
+    },
+    {
+      "name": "Invalid",
+      "value": "#ff6633",
+      "use": "뉴스레터 입력창 오류 상태 테두리와 안내 문구"
+    }
+  ],
+  "layout": [
+    {
+      "item": "최대 콘텐츠 폭",
+      "value": "1680px",
+      "note": "좌우 여백 80px (1680px 폭 기준)"
+    },
+    {
+      "item": "프로필 사진",
+      "value": "지름 108px 원형",
+      "note": "카드 3열, 열 간격 20px"
+    },
+    {
+      "item": "프로필: 제목 위 간격",
+      "value": "40px",
+      "note": "이미지 → 제목"
+    },
+    {
+      "item": "프로필: 본문, 링크 위 간격",
+      "value": "24px",
+      "note": "제목 → 본문, 본문 → 링크"
+    },
+    {
+      "item": "섹션 1: 위 여백",
+      "value": "120px",
+      "note": "제목 → 카드 영역 간격 134px"
+    },
+    {
+      "item": "섹션 2 (배경): 높이",
+      "value": "740px",
+      "note": "배경 이미지는 cover, 가운데 정렬"
+    },
+    {
+      "item": "섹션 2: 내용 시작 위치",
+      "value": "위에서 152px",
+      "note": "모든 내용 가운데 정렬"
+    },
+    {
+      "item": "섹션 2: 제목 → 본문",
+      "value": "23px",
+      "note": "본문 아래 32px 뒤 구분선, 구분선 아래 32px 뒤 보조 문구"
+    },
+    {
+      "item": "섹션 2: 보조 문구 → 폼",
+      "value": "106px",
+      "note": "폼 최대 폭 500px"
+    },
+    {
+      "item": "뉴스레터 입력창",
+      "value": "높이 50px, 모서리 7px",
+      "note": "라벨과 입력창 간격 16px, 전송 버튼 폭 56px, 아이콘 32px"
+    },
+    {
+      "item": "섹션 3: 위 여백",
+      "value": "120px",
+      "note": "제목 → 필터 59px, 필터 → 카드 67px"
+    },
+    {
+      "item": "대륙 필터",
+      "value": "높이 50px, 완전한 알약 모양",
+      "note": "안쪽 여백 5px, 탭 높이 40px, 좌우 여백 16px, 활성 탭은 검정 배경과 흰 글자"
+    },
+    {
+      "item": "연도 슬라이더",
+      "value": "높이 50px, 최대 폭 408px",
+      "note": "범위 1000 ~ 2000, 트랙 높이 10px, 핸들 지름 40px (연도 숫자 표시). 시안의 핸들 표시와 동작은 해석해서 구현하되, 선택한 연도 범위로 카드를 거르면 돼요"
+    },
+    {
+      "item": "필터 사이 간격",
+      "value": "20px",
+      "note": "대륙 필터와 연도 슬라이더"
+    },
+    {
+      "item": "장소 카드",
+      "value": "모서리 10px, 최소 높이 415px",
+      "note": "안쪽 여백 20px (위 15px), 4열, 간격 20px"
+    },
+    {
+      "item": "카드 이미지",
+      "value": "비율 360:227, 모서리 5px",
+      "note": "카드 너비에 맞춰 cover"
+    },
+    {
+      "item": "결과 없음 화면",
+      "value": "자유",
+      "note": "시안에 없으므로 직접 정의"
+    }
+  ],
+  "validation": [
+    {
+      "state": "기본 (입력 전)",
+      "style": "흰색 테두리, 반투명 입력창",
+      "message": "Enter your email (placeholder)"
+    },
+    {
+      "state": "Valid (예: email@domain.com)",
+      "style": "테두리가 초록색(#00C300)으로 바뀌고, 전송 아이콘은 흰색 그대로 활성 상태",
+      "message": "없음"
+    },
+    {
+      "state": "Invalid (예: emaildomaincom)",
+      "style": "테두리와 안내 문구가 주황색(#FF6633)으로 바뀌고, 전송 아이콘은 회색(비활성처럼)으로 흐려짐",
+      "message": "입력창 아래에 Please enter a valid email!"
+    }
+  ],
+  "assetsZip": "assets/assets.zip",
+  "assets": [
+    {
+      "file": "profile-1.png",
+      "desc": "프로필 카드 1 사진 (216×216, 원형 PNG)"
+    },
+    {
+      "file": "profile-2.png",
+      "desc": "프로필 카드 2 사진 (216×216, 원형 PNG)"
+    },
+    {
+      "file": "profile-3.png",
+      "desc": "프로필 카드 3 사진 (216×216, 원형 PNG)"
+    },
+    {
+      "file": "card-pisa.png",
+      "desc": "카드 이미지: 이탈리아 피사 (1800×1200)"
+    },
+    {
+      "file": "card-sagrada-familia.png",
+      "desc": "카드 이미지: 스페인 사그라다 파밀리아 (959×640)"
+    },
+    {
+      "file": "card-fallingwater.png",
+      "desc": "카드 이미지: 미국 낙수장 (960×640)"
+    },
+    {
+      "file": "card-saint-basils.png",
+      "desc": "카드 이미지: 러시아 성 바실리 대성당 (956×640)"
+    },
+    {
+      "file": "icon-send.png",
+      "desc": "뉴스레터 전송 아이콘 (64×64, 흰색 투명 PNG)"
+    }
+  ]
+}
