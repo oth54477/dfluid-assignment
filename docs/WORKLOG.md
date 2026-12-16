@@ -77,3 +77,18 @@
     3. 이유로 수정: 열린 동안 연 버튼이 사라지면(뒤로 가기로 필터 변경·창이 넓어져 더 안 잘림) 닫을 때 포커스가 body 로. → `isConnected` 아니면 목록(없으면 Reset)으로.
     - 추정(스냅 조기 복원·맞추는 중 다시 잡기): 측정에선 재현 안 됨(빠른 플릭 → 385). 싼 방어로 반영 — `scrollend` 는 목표에 닿았을 때만 스냅 복원, 맞추는 중 누르면 스냅 끈 채 그 자리에서 멈춤(놓으면 가까운 장: 140 → 0).
     - 추정(가로 스크롤바 끌기 충돌): 스크롤바 영역의 pointerdown 은 무시하도록 반영. headless 는 오버레이 스크롤바라 실측 못 함 — 8단계 후보.
+- 7단계 반응형·모션: `tokens.css`(1680 미만 비례 토큰·열 수·모션 토큰), 섹션별 CSS Module, `typography.module.css`(제목 크기 토큰화). JS 변경 없음.
+  - 원칙: 1680 이상은 기존 px 토큰을 계산 없이 그대로, `@media (max-width: 1679.98px)` 안에서만 큰 여백·제목을 `max(하한, N × 100vw/1680)` 로 다시 정의. 본문·카드 내부 값은 그대로.
+  - 폭별: 1280 미만 카드 3열 · 900 미만 2열 · 640 이하 카드 폭 `min(85%, 300px)`(다음 장이 보임) · 1024 이하 프로필 1열 + 제목 고정 `<br>` 숨기고 `text-wrap: balance`(375 에서 "like" 혼자 남던 것) · 640 이하 필터 세로, 탭 여백 8px 로 375 에서 한 줄(넘침 0), 320 은 틀 안 가로 스크롤(42px)로 대비. 섹션 2 `height` → `min-height`(1680 은 740 그대로), 내용 아래 64px(좁은 폭 작가 표기 겹침 방지).
+  - **기존 결함 발견 → 수정**: 1680 에서도 문서 폭 4025(가로 스크롤 2345px). 레일 카드 Read more 안 `.visually-hidden`(absolute)이 위치 지정 조상이 없어 레일 `overflow-x` 에 안 잘리고 화면 밖 카드 자리에 놓임 — 가장 오른쪽 숨김 텍스트 끝 4025 = 문서 폭으로 확인. 레일 ul 에 `position: relative`. 후: 12개 폭(320~1920) 모두 문서 폭 = 화면 폭. 6단계 실측이 세로·카드 기하만 봐서 놓침.
+  - 1680 무변화 증명: 변경 전후 175개 요소의 rect + computed style 18종 덤프(Math.random 고정, 두 번 떠서 동일 확인) 비교 → 다른 것 2건뿐(섹션 2 내용 padding-bottom 64 — 섹션 높이 740 그대로, 문서 폭 4025→1680). 1679 는 제목 47.97px·섹션 2 739.5 로 매끄럽게 이어짐.
+  - 모션(animate 스킬 게이트): 다이얼로그 열림만 `@starting-style` opacity 0 + scale 0.96 → 250ms `cubic-bezier(0.23,1,0.32,1)`, 배경도 같이. 닫힘은 즉시 — 닫으면 섹션이 다이얼로그를 언마운트하는 구조라 CSS 만으론 재생 불가, 늦추면 6단계 포커스 복귀·잠금 해제 순서가 바뀜. 버튼 누름(Reset·전송·닫기·탭) `:active` scale 0.97 160ms. hover 배경은 `(hover: hover) and (pointer: fine)` 로 묶음. **필터 전환 카드 모션은 넣지 않음** — 슬라이더를 끄는 동안 값마다 바뀌는 잦은 동작이고 읽는 데이터라.
+  - 동작 줄이기: 전역 규칙(시간 ≈0) + 다이얼로그 scale 빼고 투명도만 + `--press-scale: 1`.
+  - 실측(headless, `vite preview`): 열림 직후 opacity 0·scale .96·배경 0 → 400ms 뒤 1·none·1, 동작 줄이기면 scale 없음, Esc 즉시 닫힘·포커스는 Read more 로, 탭 누름 scale .97(줄이기 1). 네거티브 컨트롤: `@starting-style` 끄면 열림 직후 opacity 1.00 → 원복 0.00. 위치 결함은 수정 전 값(4025)이 대조군.
+  - CLS(캐시 끔, 지연 150ms·1.6Mbps, 끝까지 스크롤): 1680 = 0, 375 = 0.0006(글꼴 교체 때 텍스트 1개). 고칠 대상 아님.
+  - 게이트: format·lint·typecheck·시험 78·build 초록 — 다만 전부 CSS 변경이라 jsdom 시험은 이 축을 못 봄. 판정은 위 실측.
+  - 도구: 디자인 훅 캐시 `.impeccable/` 가 `format:check` 에 걸려 `.prettierignore` 에 추가(git 은 `.git/info/exclude` 로 이미 제외).
+  - 별도 패스 리뷰(code-reviewer) 중요 1 + 사소 2 — 전부 반영:
+    1. 재현됨 → 수정: 1024 이하에서 `<br>` 을 숨기자 제목이 "share likenever before" 로 붙음(실브라우저 innerText 확인). JSX 가 줄바꿈 공백을 지워 br 앞뒤에 공백이 없었음 — 기존 시험의 `like\s*never` 가 붙은 형태도 통과시키고 있었음. → `like{' '}<br />`, 시험 추가(수정 전 실패 확인, 79개). 1680 비교는 여전히 2건뿐(줄 끝 공백이라 기하 무변화). 내 실측이 제목 높이만 보고 글자는 안 봐서 놓침.
+    2. hover 묶기 누락분(`.more`·`.link`·`.credit a` 2곳)도 `(hover: hover) and (pointer: fine)` 로 — 터치에서 탭 뒤 hover 색이 남지 않게.
+    3. 죽은 CSS 정리: `.filters{min-width:0}`, 640 미디어쿼리의 중복 `.tabs{flex:none}`, `::backdrop` 의 쓰이지 않는 transform 전환, `.close` 선택자 두 벌 합침, 엇나간 주석 위치.

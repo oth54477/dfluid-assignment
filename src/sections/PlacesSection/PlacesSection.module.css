@@ -17,8 +17,17 @@
   margin-top: var(--s3-title-gap);
 }
 
+@media (max-width: 640px) {
+  .filters {
+    flex-direction: column;
+  }
+}
+
 /* 가로 레일 — 1680 에서 열 폭 (1520 - 20×3) / 4 = 365px, 나머지는 가로 스크롤 */
 .list {
+  /* 카드 안 숨김 텍스트(.visually-hidden, absolute)의 기준 상자 — 없으면 레일 overflow 에 안 잘리고
+     화면 밖 카드 자리에 놓여 문서가 옆으로 넓어졌다(1680 실측 문서 폭 4025) */
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - (var(--card-cols) - 1) * var(--gap)) / var(--card-cols));
@@ -29,6 +38,13 @@
   list-style: none;
   scrollbar-width: thin;
   scroll-snap-type: x mandatory;
+}
+
+/* [자유] 640 이하 — 열 수 대신 카드 폭(최대 300)으로, 다음 장이 보여 넘길 수 있다는 단서가 되게 */
+@media (max-width: 640px) {
+  .list {
+    grid-auto-columns: min(85%, 300px);
+  }
 }
 
 /* 마우스로 끌어 넘기기(useDragScroll) — 끄는 동안은 스냅을 끄고 포인터를 1:1 로 따른다 */
@@ -81,6 +97,11 @@
   background: var(--color-text);
   color: var(--color-bg);
   cursor: pointer;
+  transition: transform var(--press-duration) var(--ease-out-strong);
+}
+
+.reset:active {
+  transform: scale(var(--press-scale));
 }
 
 .reset:focus-visible {

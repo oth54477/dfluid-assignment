@@ -19,6 +19,22 @@
   list-style: none;
 }
 
+/* [자유] 1024 이하 1열. 시안의 고정 줄바꿈은 좁은 폭에서 한 단어만 남기므로 풀고 균형 줄바꿈으로 */
+@media (max-width: 1024px) {
+  .title {
+    text-wrap: balance;
+  }
+
+  .title br {
+    display: none;
+  }
+
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 56px;
+  }
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -51,6 +67,8 @@
   text-decoration: none;
 }
 
-.link:hover {
-  color: var(--color-link-hover);
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-link-hover);
+  }
 }

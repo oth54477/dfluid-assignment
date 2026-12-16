@@ -2,7 +2,9 @@
 .section {
   position: relative;
   isolation: isolate;
-  height: var(--s2-height);
+  min-height: var(
+    --s2-height
+  ); /* 1680 에선 내용(약 590)보다 커서 740 그대로, 좁은 폭에선 내용만큼 늘어남 */
   overflow: hidden;
   background-color: #1a1a1a; /* 사진이 뜨기 전 — Unsplash 면 사진 대표색으로 덮어씀 */
   text-align: center;
@@ -36,6 +38,7 @@
 
 .content {
   padding-top: var(--s2-pad-top);
+  padding-bottom: 64px; /* [자유] 좁은 폭에서 작가 표기와 겹치지 않게 — 1680 높이엔 영향 없음 */
 }
 
 .title {
@@ -80,6 +83,8 @@
   text-underline-offset: 2px;
 }
 
-.credit a:hover {
-  color: var(--color-input-fg);
+@media (hover: hover) and (pointer: fine) {
+  .credit a:hover {
+    color: var(--color-input-fg);
+  }
 }

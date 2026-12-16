@@ -74,4 +74,56 @@
   --card-image-ratio: 360 / 227;
   --card-image-radius: 5px;
   --card-body-lines: 6;
+
+  /* 모션 [자유] — emil 계열 animate 스킬 값 */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-scale: 0.97;
+  --press-duration: 160ms;
+
+  /* 크게 줄어드는 글자 — 반응형에서만 다시 정의 */
+  --section-title-size: 48px;
+  --card-title-size: 24px;
+}
+
+/*
+ * 반응형 [자유] — 1680 미만만. 1680 이상은 위 px 값을 계산 없이 그대로 쓴다(명세 값 보존).
+ * 큰 여백·제목만 1680 대비 비례(100vw/1680)로 줄이고 아래 한계를 둔다. 본문·카드 내부 값은 그대로.
+ */
+@media (max-width: 1679.98px) {
+  :root {
+    --u: calc(100vw / 1680);
+    --page-gutter: max(20px, calc(80 * var(--u)));
+    --s1-pad-top: max(64px, calc(120 * var(--u)));
+    --s1-title-gap: max(48px, calc(134 * var(--u)));
+    --s1-pad-bottom: max(64px, calc(110 * var(--u)));
+    --s2-height: max(560px, calc(740 * var(--u)));
+    --s2-pad-top: max(80px, calc(152 * var(--u)));
+    --s2-form-gap: max(48px, calc(106 * var(--u)));
+    --s3-pad-top: max(64px, calc(120 * var(--u)));
+    --s3-title-gap: max(32px, calc(59 * var(--u)));
+    --s3-filter-gap: max(32px, calc(67 * var(--u)));
+    --s3-pad-bottom: max(48px, calc(80 * var(--u)));
+    --section-title-size: max(32px, calc(48 * var(--u)));
+    --card-title-size: max(20px, calc(24 * var(--u)));
+  }
+}
+
+/* 카드 레일 열 수 — 1680 은 4 고정(명세). 640 이하는 PlacesSection 에서 고정 폭(다음 장이 살짝 보이게) */
+@media (max-width: 1279.98px) {
+  :root {
+    --card-cols: 3;
+  }
+}
+
+@media (max-width: 899.98px) {
+  :root {
+    --card-cols: 2;
+  }
+}
+
+/* 동작 줄이기 — 누름 크기 변화를 없앤다 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+  }
 }

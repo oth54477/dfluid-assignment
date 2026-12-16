@@ -34,6 +34,22 @@
   }
 }
 
+/* [자유] 640 이하 — 필터를 세로로 쌓고, 탭 틀은 폭을 넘으면 가로로 스크롤(알약 모양 유지) */
+@media (max-width: 640px) {
+  .tabs {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .slider {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+}
+
 /* ── 대륙 탭 ── */
 .tab {
   position: relative;
@@ -61,11 +77,18 @@
   color: var(--color-text);
   transition:
     background-color 150ms ease-out,
-    color 150ms ease-out;
+    color 150ms ease-out,
+    transform var(--press-duration) var(--ease-out-strong);
 }
 
-.tab:hover .tabLabel {
-  background-color: rgba(0, 0, 0, 0.06);
+.tab:active .tabLabel {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover .tabLabel {
+    background-color: rgba(0, 0, 0, 0.06);
+  }
 }
 
 .radio:checked + .tabLabel {
@@ -76,6 +99,24 @@
 .radio:focus-visible + .tabLabel {
   outline: 2px solid var(--color-link);
   outline-offset: 2px;
+}
+
+/* 640 이하 — 탭 여백을 줄여 375 폭에서도 다섯 개가 한 줄에 들어가게(남는 폭은 고르게 나눔).
+   더 좁으면 틀 안 가로 스크롤이 대비책 */
+@media (max-width: 640px) {
+  .tab {
+    flex: 1 0 auto;
+  }
+
+  .tabLabel {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  /* 스크롤 틀 안이라 고리를 안쪽으로 */
+  .radio:focus-visible + .tabLabel {
+    outline-offset: -2px;
+  }
 }
 
 @media (forced-colors: active) {

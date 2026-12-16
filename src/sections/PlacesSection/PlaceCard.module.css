@@ -67,8 +67,10 @@
   cursor: pointer;
 }
 
-.more:hover {
-  color: var(--color-link-hover);
+@media (hover: hover) and (pointer: fine) {
+  .more:hover {
+    color: var(--color-link-hover);
+  }
 }
 
 .more:focus-visible {

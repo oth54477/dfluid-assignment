@@ -21,6 +21,12 @@ test('섹션 제목(h1)과 프로필 카드 3장을 렌더한다', () => {
   expect([...renderedTitles()].sort()).toEqual(PROFILES.map((p) => p.title).sort())
 })
 
+test('제목은 줄바꿈(<br>)을 숨겨도 단어가 붙지 않는다 — 1024 이하에서 br 을 display:none 으로 숨김', () => {
+  render(<ProfileSection />)
+  // textContent 는 br 을 글자로 치지 않는다 — br 앞뒤에 실제 공백이 있어야 숨겼을 때도 "like never"
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('like never')
+})
+
 test('카드마다 사진(alt 포함)·본문·#places 로 가는 LEARN MORE 링크가 있다', () => {
   render(<ProfileSection />)
   for (const item of screen.getAllByRole('listitem')) {

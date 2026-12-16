@@ -12,8 +12,8 @@ export function ProfileSection() {
     <section className={styles.section} aria-labelledby="profiles-title">
       <div className={layout.container}>
         <h1 id="profiles-title" className={styles.title}>
-          Snap photos and share like
-          <br />
+          {/* br 앞 공백 — 좁은 폭에서 br 을 숨겨도 "like never" 로 띄어지게(1680 에선 줄 끝 공백이라 영향 없음) */}
+          Snap photos and share like <br />
           never before
         </h1>
         <ul className={styles.list}>

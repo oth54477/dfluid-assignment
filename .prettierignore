@@ -4,3 +4,6 @@ pnpm-lock.yaml
 docs/spec
 playwright-report
 test-results
+
+# 디자인 훅(impeccable) 캐시 — 저장소 밖 도구 산출물
+.impeccable/

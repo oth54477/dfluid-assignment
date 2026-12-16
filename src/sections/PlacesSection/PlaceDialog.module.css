@@ -13,6 +13,40 @@
   color: var(--color-text);
 }
 
+/*
+ * 열림 모션 — 가운데 고정 모달이라 transform-origin 은 가운데. 닫힘은 즉시:
+ * 닫으면(close 이벤트) 섹션이 다이얼로그를 바로 내려 포커스 복귀·스크롤 잠금 해제가 그 자리에서 끝난다(6단계 동작 유지).
+ */
+.dialog {
+  transition:
+    opacity 250ms var(--ease-out-strong),
+    transform 250ms var(--ease-out-strong);
+}
+
+.dialog::backdrop {
+  transition: opacity 250ms var(--ease-out-strong);
+}
+
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+
+  .dialog[open] {
+    transform: scale(0.96);
+  }
+}
+
+/* 동작 줄이기 — 크기 변화는 빼고 투명도만(전역 규칙이 시간도 거의 0 으로 줄인다) */
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .dialog[open] {
+      transform: none;
+    }
+  }
+}
+
 .dialog::backdrop {
   background: var(--color-overlay);
 }
@@ -53,10 +87,17 @@
   background: none;
   color: var(--color-text);
   cursor: pointer;
+  transition: transform var(--press-duration) var(--ease-out-strong);
 }
 
-.close:hover {
-  background: var(--color-card-bg);
+.close:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--color-card-bg);
+  }
 }
 
 .close:focus-visible {
@@ -85,8 +126,10 @@
   text-underline-offset: 2px;
 }
 
-.credit a:hover {
-  color: var(--color-link-hover);
+@media (hover: hover) and (pointer: fine) {
+  .credit a:hover {
+    color: var(--color-link-hover);
+  }
 }
 
 .body {
