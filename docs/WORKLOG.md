@@ -190,3 +190,12 @@
   - 리뷰 확인 무결: 320·360 폭 scrollLeft 0↔42 에서 배경·글자 칸 차 0.001px, 첫 로드 8프레임 일치·전환 0, 명세 색, forced-colors, 동작 줄이기.
   - 게이트: format·lint·typecheck·단위 84·build·e2e 52 초록, 탭 e2e `--repeat-each=10 --workers=8` 100/100.
 - favicon(12-17, 사용자 선택: 검정 알약): `public/favicon.svg` — 검정 원(옅은 흰 테두리, 어두운 탭 대비)에 흰 렌즈 고리, 글꼴 없이 도형만. 이전엔 link 없음 → 배포본 `/favicon.ico` 404. e2e(link·200·image/svg+xml·같은 출처 실패 요청 0) test-first 실패 확인, NC(없는 파일) 실패. 16·32·64px 흰·어두운 바탕 눈 확인. 게이트 단위 84·e2e 53 초록.
+- 배포(12-17, 사용자 승인): 1cb372f push → CI run 49843778765 초록(check·e2e — 첫 run 의 새로고침 시험 실패 해소). `vercel deploy --prod` → zeta 별칭 Ready. 배포본 headless: 탭 로드 자리 차 0·미끄러짐 중 --tab-x·--tab-w 전환·멈춘 뒤 흰 글자 Oceania 전체·누름 가운데 차 0.01px, 1200 스크롤 새로고침 1200 유지, 같은 출처 실패 요청 0·콘솔 오류 0, /favicon.svg 200 image/svg+xml.
+- 연도 드래그(PLAN 결정 22, 12-17): 지점에서 눌러 끌면 가장 가까운 지점까지 미리보기, 다른 지점에서 놓으면 범위(push 1회). 3px 넘게 움직여야 끌기, 움직였다 같은 지점으로 돌아오면 시작점 대기, 끄는 중 Esc·뒤로 가기는 취소. `.points` 에 `touch-action: pan-y`·`user-select: none`.
+  - test-first: 마우스 e2e 3개 구현 전 실패. 첫 구현은 jsdom(폭 0)에서 놓을 때 위치 판정이 NaN → 1000 으로 잡혀 단위 4개 실패 → "움직였을 때만 끌기" 로.
+  - 별도 패스 리뷰 4(12-17) 중요 3: ① 터치 끌기 적용은 click 이 안 와 swallowClick 이 남아 다음 키보드 Enter 를 삼킴 ② 터치로 같은 지점에 돌아와 놓으면 대기 안 됨(click 에 맡겼으므로) ③ 빠른 플릭(CDP 로 누름·이동·놓음 한꺼번에)은 pointerup 이 낡은 state(moved=false)를 읽어 클릭 처리. 사소: 놓는 이벤트 잃음(lostpointercapture·buttons 0), 두 번째 손가락이 swallow 리셋, 끄는 중 popstate.
+  - 반영: 판정 정보를 ref 로, pointerup 에서 그 이벤트 좌표까지 반영해 끝냄(click 에 기대지 않음). click 삼킴은 같은 작업(task)만 — setTimeout 0 에서 풀어 키보드 click 은 살아 있음. 돌아와 놓으면 직접 setStart. Esc·popstate 는 끄는 중에도 취소. isPrimary·button 검사를 먼저. lostpointercapture·buttons 0 이면 끝냄.
+  - 시험 추가: 빠른 플릭(CDP), 터치 끌기 적용 뒤 키보드 Enter, 터치 같은 지점 복귀(hasTouch + CDP touch), 마우스 끌기·Esc 뒤 키보드 Enter, 거꾸로 push 1회·대기 아님. 새 3개(플릭·터치 2) 구현 전 실패 확인. NC: 삼킴을 안 풀면 4 실패, 복귀 대기 제거하면 마우스·터치 2 실패, 캡처 제거·삼킴 제거(이전 구현) 실패.
+  - emil 검토 반영(사용자 요청 "명세 지키며 개선"): 끄는 동안 구간 전환을 200ms in-out → 150ms ease-out(`data-dragging`) — in-out 200ms 는 50ms 에 5%, ease-out 150ms 는 88%. 끄는 동안 `cursor: grabbing`. 두 번 누르기 전환은 그대로.
+  - 게이트: format·lint·typecheck·단위 84·build·e2e 62 초록, 연도 e2e `--repeat-each=10 --workers=8` 120/120. 못 함: 실기기 터치(CDP 흉내만), Firefox·Safari.
+  - 회귀(사용자 발견 12-17): 1000 누르고 1700 을 누르면 1000 이 깜빡이고 구간이 1300 쯤에서 양쪽으로 차오름 — pointerdown 에서 미리보기를 켜 누르는 순간 범위가 1700 한 점이 됐다가, 놓을 때 [1000,1700] 으로 translate·scale 이 함께 보간됨. 미리보기는 3px 넘게 움직인 뒤부터로. e2e(누르는 동안 1000 검정, 0.1배속 차오름 5표본 왼쪽 끝 1000 고정) 고치기 전 실패. 배포본(끌기 없음)은 같은 측정에서 정상(왼쪽 끝 0.0, 폭 0→204).

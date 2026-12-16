@@ -210,6 +210,9 @@
   flex: 1;
   align-self: stretch;
   margin-inline: calc(var(--slider-thumb) / 2);
+  /* 끌기 — 터치는 세로 스크롤을 브라우저에 남기고 가로 끌기만 받는다. 끄는 동안 지점 글자가 선택되지 않게 */
+  touch-action: pan-y;
+  user-select: none;
 }
 
 .track {
@@ -231,6 +234,18 @@
   transform: translateX(calc(var(--from) * 100%)) scaleX(calc(var(--to) - var(--from)));
   transform-origin: left center;
   transition: transform 200ms var(--ease-in-out-strong);
+}
+
+/* 끄는 동안은 손을 따라가야 해 짧은 ease-out — in-out 200ms 는 50ms 에 5% 만 움직여 굼뜨다(ease-out 150ms 는 88%) */
+.points[data-dragging='true'] .range {
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out-strong);
+}
+
+/* 포인터 캡처 중엔 누른 지점의 커서가 보이므로 지점에도 */
+.points[data-dragging='true'],
+.points[data-dragging='true'] .point {
+  cursor: grabbing;
 }
 
 @media (prefers-reduced-motion: reduce) {
