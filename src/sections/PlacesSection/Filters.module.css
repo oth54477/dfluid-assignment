@@ -148,13 +148,21 @@
   background: var(--color-slider-track);
 }
 
+/* 고른 구간 — 트랙 전체 폭을 transform 으로 옮기고 늘려 그린다(left·width 를 바꾸면 순간이동·레이아웃).
+ * 지점을 바꾸면 이전 구간에서 새 구간으로 늘고 줄며, 끝 위치는 명세 그대로. 동작 줄이기면 바로 바뀐다. */
 .range {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--from) * 100%);
-  width: calc((var(--to) - var(--from)) * 100%);
+  inset: 0;
   background: var(--color-text);
+  transform: translateX(calc(var(--from) * 100%)) scaleX(calc(var(--to) - var(--from)));
+  transform-origin: left center;
+  transition: transform 200ms var(--ease-in-out-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .range {
+    transition: none;
+  }
 }
 
 .point {

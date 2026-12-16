@@ -90,6 +90,24 @@ for (const reduced of [false, true]) {
       await expectTransitions(label, ['background-color', 'color'], '탭 색')
       expect(await transitionEasings(label), '색 바뀜 곡선은 ease').toEqual(['ease', 'ease'])
     })
+
+    test('연도 선택 구간 — 기본은 transform 으로 늘고 줄고, 줄이기는 바로 바뀐다', async ({
+      page,
+    }) => {
+      const years = page.getByRole('group', { name: 'Year range' })
+      const range = years.locator('[aria-hidden="true"] > span')
+      await years.getByRole('button', { name: '1000' }).click()
+      await years.getByRole('button', { name: '1300' }).click()
+      if (reduced) {
+        // 전환이 있었다면 재생 속도 1/10 에서 2초 동안 돈다 — 지금 없어야 한다
+        expect(await runningTransitions(range), '구간 이동 없음').toEqual([])
+      } else {
+        await expectTransitions(range, ['transform'], '구간 전환')
+        expect(await transitionEasings(range), '화면 위 모양 바뀜 — ease-in-out').toEqual([
+          'cubic-bezier(0.77, 0, 0.175, 1)',
+        ])
+      }
+    })
   })
 }
 

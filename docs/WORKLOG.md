@@ -147,3 +147,7 @@
   4. 반영(사용자 결정): 옛 URL 을 양 끝 따로 가장 가까운 지점에 붙이면 `from=1550&to=1560` → 1700~1700(0개) → from 은 아래·to 는 위 지점으로 감쌈. 빈 결과 시험 URL 을 `to=1800` → `to=1700`(옛 규칙에서 같은 값).
   - 사소 5~10 은 기록만: fonts.spec 엄격 비교의 Linux 메트릭 차(첫 CI 에서 확인), `useUrlFilters` 의 안 쓰는 'none'·'replace', 카드 덮개로 본문 글 선택 불가, 열기 버튼 이름 = 제목, forced-colors 트랙, 320 폭 두 줄 문구.
   - test-first: 새 단위 3개가 고치기 전 실패(Esc 밖 포커스·대기 해제·감싸기) 확인. 게이트: format·lint·typecheck·단위 83·build·e2e 42 초록.
+- 연도 선택 구간 모션(12-17, 사용자 승인 — 명세 유지 범위 후보 중 추천 1만): `.range` 를 `left`·`width` 대신 `transform: translateX() scaleX()` 로 그려 구간이 늘고 줄며 이동. 200ms `--ease-in-out-strong`(0.77,0,0.175,1 — 화면 위 모양 바뀜, 토큰 추가). 동작 줄이기면 전환 없음. 끝 위치는 명세 그대로(spec e2e 초록).
+  - test-first: motion e2e(기본 transform·곡선 / 줄이기 전환 없음) — 기본은 구현 전 실패, 줄이기는 reduce 블록 빼면 실패(NC). interactions 의 구간 위치 단언은 전환이 끝난 뒤 재게 바꿈.
+  - 게이트: format·lint·typecheck·단위 84·build·e2e 44 초록. 느낌(2~5배 느리게 눈으로)은 확인 못 함.
+  - 뺀 후보와 이유: 카드 차례 등장(첫 로드 억제·측정 충돌로 비용 큼), 커서·자석·기울기(명세 밖 화면 변화), 스크롤 등장, 이미지 hover 확대(hover 결정 번복), 다이얼로그 카드 원점(모달은 가운데), #places smooth 스크롤(새로고침 튐 수정과 충돌).

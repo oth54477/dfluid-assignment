@@ -18,8 +18,10 @@ test.describe('연도 지점', () => {
     await expect(page).toHaveURL(/\?to=1300$/)
     await expect(cards.locator('h3')).toHaveText(['Italy, Pisa', 'Cambodia, Angkor Wat'])
     expect(await page.evaluate(() => history.length)).toBe(before + 1)
-    // 고른 구간만 검정 — 트랙 선택 구간이 1000 중심 → 1300 중심
-    const range = await years.locator('[aria-hidden="true"] > span').boundingBox()
+    // 고른 구간만 검정 — 트랙 선택 구간이 1000 중심 → 1300 중심(늘고 줄며 가므로 끝난 뒤의 자리)
+    const rangeBox = years.locator('[aria-hidden="true"] > span')
+    await expect.poll(() => rangeBox.evaluate((el) => el.getAnimations().length)).toBe(0)
+    const range = await rangeBox.boundingBox()
     const p1000 = await years.getByRole('button', { name: '1000' }).boundingBox()
     const p1300 = await years.getByRole('button', { name: '1300' }).boundingBox()
     expect(Math.abs(range!.x - (p1000!.x + 20))).toBeLessThan(0.5)

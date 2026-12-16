@@ -77,6 +77,8 @@
 
   /* 모션 [자유] — emil 계열 animate 스킬 값 */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* 화면 위에서 모양이 바뀌는 것(연도 구간) */
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --press-scale: 0.97;
   --press-duration: 160ms;
   --color-duration: 150ms; /* 색 바뀜(hover·선택·테두리) — 곡선은 ease */
