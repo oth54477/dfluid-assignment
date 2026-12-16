@@ -70,6 +70,9 @@ test.describe('공유 링크', () => {
       const seen: number[] = ((window as unknown as { __seen: number[] }).__seen = [])
       addEventListener('scroll', () => seen.push(Math.round(scrollY)), true)
     })
+    // 느린 기기 — React 가 load 뒤에 그려 브라우저 자동 복원이 짧은 문서에서 0 으로 떨어지는 경쟁을 매번 만든다
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 })
     await page.reload()
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(300)
     await page.waitForTimeout(300)
@@ -78,6 +81,30 @@ test.describe('공유 링크', () => {
       seen.filter((y) => y !== 300),
       '섹션 3 으로 갔다가 돌아오지 않음',
     ).toEqual([])
+  })
+
+  test('같은 문서 안 앵커(LEARN MORE)로 내려갔다가 뒤로 가면 원래 위치로 돌아온다', async ({
+    page,
+  }) => {
+    await open(page, '/')
+    await page.evaluate(() => window.scrollTo(0, 200))
+    await page.locator('a[href="#places"]').first().click()
+    await expect
+      .poll(() =>
+        page.locator('#places').evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+      )
+      .toBe(0)
+    await page.goBack()
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(200)
+  })
+
+  test('다른 문서로 갔다가 뒤로 오면 떠날 때의 위치로 돌아온다', async ({ page }) => {
+    await open(page, '/')
+    await page.evaluate(() => window.scrollTo(0, 700))
+    // 다른 문서로 실제 이동(필터 pushState 가 아님). Playwright 의 Chromium 은 bfcache 를 끈 채 떠서 돌아오면 새 문서다
+    await open(page, '/?continent=europe')
+    await page.goBack()
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(700)
   })
 })
 
