@@ -56,6 +56,27 @@ test.describe('공유 링크', () => {
     )
     expect(max, '문서 끝까지 내려간 것이 아님').toBeGreaterThan(0)
   })
+
+  test('#places 주소를 새로고침하면 브라우저가 되살린 위치에서 튀지 않는다', async ({ page }) => {
+    await open(page, '/?continent=asia#places')
+    await expect
+      .poll(() => page.locator('#places').evaluate((el) => el.getBoundingClientRect().top))
+      .toBe(0)
+    await page.evaluate(() => window.scrollTo(0, 300))
+    // 새로고침 순간부터 스크롤이 거쳐 간 위치를 모두 모은다
+    await page.addInitScript(() => {
+      const seen: number[] = ((window as unknown as { __seen: number[] }).__seen = [])
+      addEventListener('scroll', () => seen.push(Math.round(scrollY)), true)
+    })
+    await page.reload()
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(300)
+    await page.waitForTimeout(300)
+    const seen = await page.evaluate(() => (window as unknown as { __seen: number[] }).__seen)
+    expect(
+      seen.filter((y) => y !== 300),
+      '섹션 3 으로 갔다가 돌아오지 않음',
+    ).toEqual([])
+  })
 })
 
 // 카드 위에서 끌어도 다이얼로그가 열리지 않는지까지만 본다. Chromium 은 끌기 시작 때의 setPointerCapture 로
